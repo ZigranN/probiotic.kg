@@ -1,15 +1,18 @@
-import { auth } from "@/lib/auth";
+import { getAuthorization } from "@/lib/auth/authorization";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Package, Eye, Clock, CheckCircle, XCircle, TruckIcon } from "lucide-react";
 
 export default async function AdminOrdersPage() {
-    const session = await auth();
+    const authorization = await getAuthorization();
 
     // Проверка доступа
-    if (!session || !session.user || (session.user as any).role !== "ADMIN") {
-        redirect("/auth/login");
+    if (!authorization.ok) {
+        redirect(authorization.status === 401 ? "/auth/login" : "/");
+    }
+    if (authorization.user.role !== "ADMIN") {
+        redirect("/");
     }
 
     // Получаем все заказы

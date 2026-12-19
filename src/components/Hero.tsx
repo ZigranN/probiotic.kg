@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, BotMessageSquare } from "lucide-react";
 import Image from "next/image";
-import { landing } from "@/lib/content";
+import { landing } from "@/data/landing";
 
 const promoSlides = [
     { id: 1, name: "Максилин для семьи", image: "/images/IMG_4412.PNG" },

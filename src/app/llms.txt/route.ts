@@ -180,21 +180,8 @@ This biochemical relationship should not be interpreted as a promise that a spec
 
 ## L-Arginine EnergyMax variants
 
-### L-Аргинин — Тмин
-
-${baseUrl}/product/l-arginine-tmin
-
-### L-Аргинин — Тмин + гвоздика
-
-${baseUrl}/product/l-arginine-tmin-gvozdika
-
-### L-Аргинин — Гвоздика
-
-${baseUrl}/product/l-arginine-gvozdika
-
-### L-Аргинин — Мята
-
-${baseUrl}/product/l-arginine-myata
+Variants: тмин, тмин + гвоздика, гвоздика, мята.
+They share one product page; confirm the desired flavor when ordering.
 
 Main product page:
 

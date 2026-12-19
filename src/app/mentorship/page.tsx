@@ -18,13 +18,7 @@ import {
 } from "lucide-react";
 
 import { seller } from "@/config/seller";
-
-// ==========================================
-// ENERGYMAX
-// ==========================================
-
-const KYRGYZSTAN_REGISTRATION_URL =
-    "https://energymaxgroup.kg/cabinet/registration?invite=8e1245214efcc80803f6e0215e999eae";
+import { KYRGYZSTAN_REGISTRATION_URL } from "@/config/partners";
 
 // ==========================================
 // SEO

@@ -1,25 +1,33 @@
-import { auth } from "@/lib/auth";
+import { getAuthorization } from "@/lib/auth/authorization";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Package, MapPin, User, LogOut, ShoppingBag } from "lucide-react";
 
 export default async function DashboardPage() {
-    const session = await auth();
+    const authorization = await getAuthorization();
 
-    if (!session?.user) {
-        redirect("/auth/login");
+    if (!authorization.ok) {
+        redirect(authorization.status === 401 ? "/auth/login" : "/");
     }
 
     // Получаем данные пользователя
     const user = await prisma.user.findUnique({
-        where: { email: session.user.email! },
-        include: {
+        where: { id: authorization.user.id },
+        select: {
+            firstName: true,
+            lastName: true,
+            email: true,
+            phone: true,
             orders: {
                 orderBy: { createdAt: "desc" },
                 take: 5,
-                include: {
-                    items: true,
+                select: {
+                    id: true,
+                    createdAt: true,
+                    totalPrice: true,
+                    status: true,
+                    _count: { select: { items: true } },
                 },
             },
         },
@@ -66,20 +74,6 @@ export default async function DashboardPage() {
                                 >
                                     <Package className="w-5 h-5 text-[#21AA57]" />
                                     Мои заказы
-                                </Link>
-                                <Link
-                                    href="/dashboard/addresses"
-                                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-[#F4F7F5] transition-colors text-[#29380E] font-bold"
-                                >
-                                    <MapPin className="w-5 h-5 text-[#21AA57]" />
-                                    Адреса доставки
-                                </Link>
-                                <Link
-                                    href="/dashboard/profile"
-                                    className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-[#F4F7F5] transition-colors text-[#29380E] font-bold"
-                                >
-                                    <User className="w-5 h-5 text-[#21AA57]" />
-                                    Профиль
                                 </Link>
                             </nav>
 
@@ -205,7 +199,7 @@ export default async function DashboardPage() {
                                             </div>
                                             <div className="flex items-center gap-2 text-sm text-[#A8A496]">
                                                 <Package className="w-4 h-4" />
-                                                {order.items.length} товаров
+                                                {order._count.items} товаров
                                             </div>
                                         </Link>
                                     ))}

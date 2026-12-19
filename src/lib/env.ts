@@ -3,8 +3,6 @@
 
 const requiredEnvVars = [
   'DATABASE_URL',
-  'NEXTAUTH_SECRET',
-  'NEXTAUTH_URL',
 ] as const;
 
 const optionalEnvVars = [
@@ -29,6 +27,14 @@ export function validateEnv() {
     if (!process.env[key]) {
       missing.push(key);
     }
+  }
+
+  if (!process.env.AUTH_SECRET && !process.env.NEXTAUTH_SECRET) {
+    missing.push('AUTH_SECRET or NEXTAUTH_SECRET');
+  }
+
+  if (!process.env.AUTH_URL && !process.env.NEXTAUTH_URL && !process.env.VERCEL) {
+    missing.push('AUTH_URL or NEXTAUTH_URL');
   }
 
   if (missing.length > 0) {

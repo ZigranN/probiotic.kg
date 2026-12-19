@@ -9,7 +9,7 @@ export default function AddToCartSection({ product }: { product: any }) {
     const handleAdd = () => {
         // Безопасное извлечение картинки
         const images = Array.isArray(product.images) ? product.images : [];
-        const firstImage = images[0]?.src || "/images/placeholder.png";
+        const firstImage = images[0]?.src || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Crect width='200' height='200' fill='%23f4f7f5'/%3E%3C/svg%3E";
 
         addItem({
             id: product.id,

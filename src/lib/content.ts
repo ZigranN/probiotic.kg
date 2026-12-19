@@ -499,13 +499,7 @@ export const products: Product[] = [
             `Ключевой штамм — ${MAXILIN_STRAIN.fullName}. Полный состав проверяйте по маркировке конкретной упаковки.`,
         badges: ["Мягкая упаковка", "В наличии", "6 375 сом"],
         tags: ["Максилин", "мягкая упаковка", "пробиотик", "EnergyMax"],
-        images: [
-            {
-                src: "/images/maxilin-soft-pack.jpeg",
-                alt: "Максилин в мягкой упаковке EnergyMax",
-                type: "pack",
-            },
-        ],
+        images: [],
         imageBg: "from-[#21AA57]/15 via-[#7ED957]/10 to-transparent",
         availability: "in_stock",
         priceKgs: 6375,
@@ -789,7 +783,7 @@ export const products: Product[] = [
         tags: ["витграсс", "wheatgrass", "зелень", "EnergyMax"],
         images: [
             {
-                src: "/images/wheatgrass.jpeg",
+                src: "/images/vitgrass-energy.png",
                 alt: "Витграсс — временно нет в наличии",
                 type: "pack",
             },
@@ -922,7 +916,7 @@ export const products: Product[] = [
             "L-Аргинин EnergyMax в подъязычном формате: 4 варианта вкуса, цена 2 800 сом, доставка по Кыргызстану.",
         images: [
             {
-                src: "/images/l-arginine.jpeg",
+                src: "/images/larginine.webp",
                 alt: "L-Аргинин EnergyMax подъязычный формат",
                 type: "pack",
             },

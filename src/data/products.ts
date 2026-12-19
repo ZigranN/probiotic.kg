@@ -525,12 +525,12 @@ export const products: Product[] = [
                 type: "flavor",
             },
             {
-                src: "/images/larginine-tmin.png",
+                src: "/images/larginine-gvozdika.png",
                 alt: "L-Аргинин вкус тмин",
                 type: "flavor",
             },
             {
-                src: "/images/larginine-gvozdika.png",
+                src: "/images/larginine-tmin.png",
                 alt: "L-Аргинин вкус гвоздика",
                 type: "flavor",
             },
@@ -629,7 +629,7 @@ export const products: Product[] = [
         ],
         images: [
             {
-                src: "/images/larginine-tmin.png",
+                src: "/images/larginine-gvozdika.png",
                 alt: "L-Аргинин вкус тмин",
                 type: "flavor",
             },
@@ -805,7 +805,7 @@ export const products: Product[] = [
         reviews: [],
         images: [
             {
-                src: "/images/larginine-gvozdika.png",
+                src: "/images/larginine-tmin.png",
                 alt: "L-Аргинин вкус гвоздика",
                 type: "flavor",
             },

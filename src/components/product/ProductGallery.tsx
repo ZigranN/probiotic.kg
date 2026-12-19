@@ -22,7 +22,7 @@ export default function ProductGallery({ images, heroTag }: Props) {
           </span>
                 )}
 
-                <AnimatePresence mode="wait">
+                {images[activeIdx]?.src ? <AnimatePresence mode="wait">
                     <motion.div
                         key={activeIdx}
                         initial={{ opacity: 0, scale: 0.95 }}
@@ -39,7 +39,9 @@ export default function ProductGallery({ images, heroTag }: Props) {
                             priority
                         />
                     </motion.div>
-                </AnimatePresence>
+                </AnimatePresence> : (
+                    <span className="text-sm text-gray-500">Изображение отсутствует</span>
+                )}
             </div>
 
             {/* Миниатюры (Thumbnails) */}

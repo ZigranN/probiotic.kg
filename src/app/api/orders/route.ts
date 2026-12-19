@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { auth } from "@/lib/auth";
+import { getAuthorization } from "@/lib/auth/authorization";
 import { sendOrderConfirmation } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
+
+function withPrivateCache<T extends unknown[]>(handler: (...args: T) => Promise<NextResponse>) {
+    return async (...args: T) => {
+        const response = await handler(...args);
+        response.headers.set("Cache-Control", "private, no-store");
+        return response;
+    };
+}
 
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 254;
@@ -22,12 +30,6 @@ interface CreateOrderBody {
     phone?: unknown;
     email?: unknown;
     cart?: unknown;
-}
-
-interface SessionUser {
-    id?: string;
-    role?: string;
-    email?: string | null;
 }
 
 function normalizeText(value: unknown): string {
@@ -65,12 +67,24 @@ function isValidCartItem(value: unknown): value is CartItemInput {
     );
 }
 
-export async function POST(request: NextRequest) {
+export const POST = withPrivateCache(async (request: NextRequest) => {
     try {
-        const session = await auth();
-        const sessionUser = session?.user as SessionUser | undefined;
-
-        const body = (await request.json()) as CreateOrderBody;
+        const authorization = await getAuthorization();
+        if (!authorization.ok && authorization.status !== 401) {
+            return NextResponse.json(
+                { success: false, error: "Доступ запрещён" },
+                { status: authorization.status },
+            );
+        }
+        let body: CreateOrderBody;
+        try {
+            body = (await request.json()) as CreateOrderBody;
+        } catch {
+            return NextResponse.json(
+                { success: false, error: "Некорректный запрос" },
+                { status: 400 },
+            );
+        }
 
         const customerName = normalizeText(body.name);
         const customerPhone = normalizeText(body.phone);
@@ -247,6 +261,13 @@ export async function POST(request: NextRequest) {
             );
         }
 
+        if (products.some((product) => !Number.isFinite(product.priceKgs) || product.priceKgs <= 0)) {
+            return NextResponse.json(
+                { success: false, error: "Некорректная цена товара" },
+                { status: 409 },
+            );
+        }
+
         const orderItems = products.map((product) => ({
             productSlug: product.slug,
             name: product.name,
@@ -263,12 +284,12 @@ export async function POST(request: NextRequest) {
          * userId берём только из серверной сессии.
          * userId из браузера не принимается.
          */
-        const userId = sessionUser?.id ?? null;
+        const userId = authorization.ok ? authorization.user.id : null;
 
-        const customerEmail =
-            requestedEmail ||
-            sessionUser?.email?.trim().toLowerCase() ||
-            null;
+        const user = !requestedEmail && userId
+            ? await prisma.user.findUnique({ where: { id: userId }, select: { email: true } })
+            : null;
+        const customerEmail = requestedEmail || user?.email?.trim().toLowerCase() || null;
 
         const order = await prisma.order.create({
             data: {
@@ -322,8 +343,8 @@ export async function POST(request: NextRequest) {
                 status: 201,
             },
         );
-    } catch (error: unknown) {
-        console.error("Ошибка создания заказа:", error);
+    } catch {
+        console.error("Ошибка создания заказа");
 
         return NextResponse.json(
             {
@@ -335,7 +356,7 @@ export async function POST(request: NextRequest) {
             },
         );
     }
-}
+});
 
 /*
  * ADMIN:
@@ -347,26 +368,30 @@ export async function POST(request: NextRequest) {
  * ГОСТЬ:
  *   не получает список заказов.
  */
-export async function GET(request: NextRequest) {
+export const GET = withPrivateCache(async (request: NextRequest) => {
     try {
-        const session = await auth();
-        const sessionUser = session?.user as SessionUser | undefined;
+        const authorization = await getAuthorization();
 
-        if (!sessionUser?.id) {
+        if (!authorization.ok) {
             return NextResponse.json(
                 {
                     success: false,
-                    error: "Необходима авторизация",
+                    error: authorization.status === 401 ? "Необходима авторизация" : "Доступ запрещён",
                 },
                 {
-                    status: 401,
+                    status: authorization.status,
                 },
             );
         }
 
-        const isAdmin = sessionUser.role === "ADMIN";
-        const requestedUserId =
-            new URL(request.url).searchParams.get("userId");
+        const isAdmin = authorization.user.role === "ADMIN";
+        const searchParams = new URL(request.url).searchParams;
+        const requestedUserId = searchParams.get("userId");
+        const pageValue = searchParams.get("page") ?? "1";
+        if (!/^[1-9]\d{0,3}$/.test(pageValue)) {
+            return NextResponse.json({ success: false, error: "Некорректная страница" }, { status: 400 });
+        }
+        const page = Number(pageValue);
 
         const where = isAdmin
             ? requestedUserId
@@ -375,11 +400,13 @@ export async function GET(request: NextRequest) {
                 }
                 : {}
             : {
-                userId: sessionUser.id,
+                userId: authorization.user.id,
             };
 
         const orders = await prisma.order.findMany({
             where,
+            take: 100,
+            skip: (page - 1) * 100,
 
             select: {
                 id: true,
@@ -417,17 +444,15 @@ export async function GET(request: NextRequest) {
                 },
             },
 
-            orderBy: {
-                createdAt: "desc",
-            },
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         });
 
         return NextResponse.json({
             success: true,
             orders,
         });
-    } catch (error: unknown) {
-        console.error("Ошибка получения заказов:", error);
+    } catch {
+        console.error("Ошибка получения заказов");
 
         return NextResponse.json(
             {
@@ -439,4 +464,4 @@ export async function GET(request: NextRequest) {
             },
         );
     }
-}
+});

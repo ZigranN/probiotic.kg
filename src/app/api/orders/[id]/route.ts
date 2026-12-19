@@ -1,32 +1,45 @@
 import { NextRequest, NextResponse } from "next/server";
 import { OrderStatus } from "@prisma/client";
+import { z } from "zod";
 
+import { getAuthorization, requireSameOrigin } from "@/lib/auth/authorization";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-function isOrderStatus(value: unknown): value is OrderStatus {
-    return (
-        typeof value === "string" &&
-        Object.values(OrderStatus).includes(
-            value as OrderStatus,
-        )
-    );
+function withPrivateCache<T extends unknown[]>(handler: (...args: T) => Promise<NextResponse>) {
+    return async (...args: T) => {
+        const response = await handler(...args);
+        response.headers.set("Cache-Control", "private, no-store");
+        return response;
+    };
 }
+
+const updateOrderSchema = z.object({
+    status: z.enum(OrderStatus),
+}).strict();
 
 // ==========================================
 // GET — получить один заказ
 // ==========================================
 
-export async function GET(
+export const GET = withPrivateCache(async (
     _request: NextRequest,
     {
         params,
     }: {
         params: Promise<{ id: string }>;
     },
-) {
+) => {
     try {
+        const authorization = await getAuthorization();
+        if (!authorization.ok) {
+            return NextResponse.json(
+                { success: false, error: authorization.status === 401 ? "Необходима авторизация" : "Доступ запрещён" },
+                { status: authorization.status },
+            );
+        }
+
         const { id } = await params;
 
         if (!id?.trim()) {
@@ -41,9 +54,10 @@ export async function GET(
             );
         }
 
-        const order = await prisma.order.findUnique({
+        const order = await prisma.order.findFirst({
             where: {
                 id,
+                ...(authorization.user.role === "ADMIN" ? {} : { userId: authorization.user.id }),
             },
 
             include: {
@@ -77,11 +91,8 @@ export async function GET(
             success: true,
             order,
         });
-    } catch (error: unknown) {
-        console.error(
-            "Ошибка получения заказа:",
-            error,
-        );
+    } catch {
+        console.error("Ошибка получения заказа");
 
         return NextResponse.json(
             {
@@ -93,21 +104,41 @@ export async function GET(
             },
         );
     }
-}
+});
 
 // ==========================================
 // PATCH — изменить статус заказа
 // ==========================================
 
-export async function PATCH(
+export const PATCH = withPrivateCache(async (
     request: NextRequest,
     {
         params,
     }: {
         params: Promise<{ id: string }>;
     },
-) {
+) => {
     try {
+        if (!requireSameOrigin(request)) {
+            return NextResponse.json(
+                { success: false, error: "Недопустимый источник запроса" },
+                { status: 403 },
+            );
+        }
+        const authorization = await getAuthorization();
+        if (!authorization.ok) {
+            return NextResponse.json(
+                { success: false, error: authorization.status === 401 ? "Необходима авторизация" : "Доступ запрещён" },
+                { status: authorization.status },
+            );
+        }
+        if (authorization.user.role !== "ADMIN") {
+            return NextResponse.json(
+                { success: false, error: "Доступ запрещён" },
+                { status: 403 },
+            );
+        }
+
         const { id } = await params;
 
         if (!id?.trim()) {
@@ -122,7 +153,15 @@ export async function PATCH(
             );
         }
 
-        const body: unknown = await request.json();
+        let body: unknown;
+        try {
+            body = await request.json();
+        } catch {
+            return NextResponse.json(
+                { success: false, error: "Некорректный запрос" },
+                { status: 400 },
+            );
+        }
 
         if (!body || typeof body !== "object") {
             return NextResponse.json(
@@ -136,11 +175,9 @@ export async function PATCH(
             );
         }
 
-        const { status } = body as {
-            status?: unknown;
-        };
+        const parsed = updateOrderSchema.safeParse(body);
 
-        if (!isOrderStatus(status)) {
+        if (!parsed.success) {
             return NextResponse.json(
                 {
                     success: false,
@@ -153,6 +190,8 @@ export async function PATCH(
                 },
             );
         }
+
+        const { status } = parsed.data;
 
         const existingOrder =
             await prisma.order.findUnique({
@@ -195,11 +234,8 @@ export async function PATCH(
             success: true,
             order,
         });
-    } catch (error: unknown) {
-        console.error(
-            "Ошибка обновления заказа:",
-            error,
-        );
+    } catch {
+        console.error("Ошибка обновления заказа");
 
         return NextResponse.json(
             {
@@ -211,21 +247,41 @@ export async function PATCH(
             },
         );
     }
-}
+});
 
 // ==========================================
 // DELETE — отменить заказ
 // ==========================================
 
-export async function DELETE(
-    _request: NextRequest,
+export const DELETE = withPrivateCache(async (
+    request: NextRequest,
     {
         params,
     }: {
         params: Promise<{ id: string }>;
     },
-) {
+) => {
     try {
+        if (!requireSameOrigin(request)) {
+            return NextResponse.json(
+                { success: false, error: "Недопустимый источник запроса" },
+                { status: 403 },
+            );
+        }
+        const authorization = await getAuthorization();
+        if (!authorization.ok) {
+            return NextResponse.json(
+                { success: false, error: authorization.status === 401 ? "Необходима авторизация" : "Доступ запрещён" },
+                { status: authorization.status },
+            );
+        }
+        if (authorization.user.role !== "ADMIN") {
+            return NextResponse.json(
+                { success: false, error: "Доступ запрещён" },
+                { status: 403 },
+            );
+        }
+
         const { id } = await params;
 
         if (!id?.trim()) {
@@ -298,11 +354,8 @@ export async function DELETE(
             message: "Заказ отменён",
             order,
         });
-    } catch (error: unknown) {
-        console.error(
-            "Ошибка отмены заказа:",
-            error,
-        );
+    } catch {
+        console.error("Ошибка отмены заказа");
 
         return NextResponse.json(
             {
@@ -314,4 +367,4 @@ export async function DELETE(
             },
         );
     }
-}
+});

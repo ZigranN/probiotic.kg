@@ -484,7 +484,7 @@ export default function HomePage() {
 
                             <div className="mt-8 flex flex-wrap gap-3">
                                 <Link
-                                    href="#catalog"
+                                    href="/product"
                                     className="inline-flex items-center gap-2 rounded-2xl bg-[#21AA57] px-6 py-4 text-sm font-black text-white transition-transform hover:scale-[1.02]"
                                 >
                                     Смотреть
@@ -496,6 +496,12 @@ export default function HomePage() {
                                     />
                                 </Link>
 
+                                <Link
+                                    href="/business"
+                                    className="inline-flex items-center gap-2 rounded-2xl border border-white/30 px-6 py-4 text-sm font-black text-white transition hover:bg-white/10"
+                                >
+                                    Стать партнёром
+                                </Link>
                                 <a
                                     href={
                                         whatsappUrl
@@ -511,6 +517,11 @@ export default function HomePage() {
 
                                     WhatsApp
                                 </a>
+                            </div>
+
+                            <div className="mt-4 flex flex-wrap gap-5 text-sm font-bold text-white/75">
+                                <Link href="/about" className="hover:text-white">Обо мне</Link>
+                                <Link href="/mentorship" className="hover:text-white">Наставничество</Link>
                             </div>
 
                             <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-xs font-bold text-white/45">

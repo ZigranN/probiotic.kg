@@ -18,16 +18,7 @@ import {
 } from "lucide-react";
 
 import { seller } from "@/config/seller";
-
-// ==========================================
-// EXTERNAL ENERGYMAX LINKS
-// ==========================================
-
-const KYRGYZSTAN_REGISTRATION_URL =
-    "https://energymaxgroup.kg/cabinet/registration?invite=8e1245214efcc80803f6e0215e999eae";
-
-const RUSSIA_SHOP_URL =
-    "https://nrg-max.ru/cabinet/referral-shop/7fb8399cfd0b74f7ae6d88188e78e439";
+import { KYRGYZSTAN_REGISTRATION_URL, RUSSIA_SHOP_URL } from "@/config/partners";
 
 // ==========================================
 // SEO

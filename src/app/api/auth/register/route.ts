@@ -59,10 +59,10 @@ export async function POST(req: NextRequest) {
             message: 'Регистрация успешна! Теперь вы можете войти.',
             user,
         });
-    } catch (error: any) {
-        console.error('Ошибка регистрации:', error);
+    } catch {
+        console.error('Ошибка регистрации');
         return NextResponse.json(
-            { success: false, error: error.message || 'Ошибка сервера' },
+            { success: false, error: 'Ошибка сервера' },
             { status: 500 }
         );
     }

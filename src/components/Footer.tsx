@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { siteConfig } from "@/lib/content";
 import { seller } from "@/config/seller";
+import { footerNavigation } from "@/config/navigation";
 import { MapPin, Phone, Mail, Instagram } from "lucide-react";
 
 export default function Footer() {
@@ -15,7 +16,7 @@ export default function Footer() {
             <div className="absolute top-0 right-0 h-72 w-72 -translate-y-1/2 translate-x-1/3 rounded-full bg-[#405E0D] opacity-30 blur-3xl" />
 
             <div className="container relative z-10 mx-auto px-4 md:px-12">
-                <div className="mb-8 grid grid-cols-1 gap-8 border-b border-white/10 pb-8 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="mb-8 grid grid-cols-1 gap-8 border-b border-white/10 pb-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                     {/* О компании */}
                     <div>
                         <Image
@@ -42,86 +43,18 @@ export default function Footer() {
                         </a>
                     </div>
 
-                    {/* Навигация */}
-                    <div>
-                        <h4 className="mb-4 text-sm font-bold text-[#D4AF37]">
-                            Навигация
-                        </h4>
-
-                        <ul className="space-y-2 text-xs text-white/70">
-                            <li>
-                                <Link
-                                    href="/about"
-                                    className="transition-colors hover:text-white"
-                                >
-                                    О компании
-                                </Link>
-                            </li>
-
-                            <li>
-                                <Link
-                                    href="/#catalog"
-                                    className="transition-colors hover:text-white"
-                                >
-                                    Каталог
-                                </Link>
-                            </li>
-
-                            <li>
-                                <Link
-                                    href="/business"
-                                    className="transition-colors hover:text-white"
-                                >
-                                    Партнерство
-                                </Link>
-                            </li>
-
-                            <li>
-                                <Link
-                                    href="/docs"
-                                    className="transition-colors hover:text-white"
-                                >
-                                    Документы
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
-
-                    {/* Покупателям */}
-                    <div>
-                        <h4 className="mb-4 text-sm font-bold text-[#D4AF37]">
-                            Покупателям
-                        </h4>
-
-                        <ul className="space-y-2 text-xs text-white/70">
-                            <li>
-                                <Link
-                                    href="/delivery"
-                                    className="transition-colors hover:text-white"
-                                >
-                                    Доставка и оплата
-                                </Link>
-                            </li>
-
-                            <li>
-                                <Link
-                                    href="/policy"
-                                    className="transition-colors hover:text-white"
-                                >
-                                    Политика конфиденциальности
-                                </Link>
-                            </li>
-
-                            <li>
-                                <Link
-                                    href="/offer"
-                                    className="transition-colors hover:text-white"
-                                >
-                                    Публичная оферта
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
+                    {footerNavigation.map((group) => (
+                        <nav key={group.label} aria-label={group.label}>
+                            <h4 className="mb-4 text-sm font-bold text-[#D4AF37]">{group.label}</h4>
+                            <ul className="space-y-2 text-xs text-white/70">
+                                {group.links.map((link) => (
+                                    <li key={link.href}>
+                                        <Link href={link.href} className="transition-colors hover:text-white">{link.label}</Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
+                    ))}
 
                     {/* Контакты */}
                     <div>

@@ -1,14 +1,17 @@
-import { auth } from "@/lib/auth";
+import { getAuthorization } from "@/lib/auth/authorization";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Package, ShoppingCart, Users, Star, TrendingUp, Calendar } from "lucide-react";
 
 export default async function AdminDashboardPage() {
-    const session = await auth();
+    const authorization = await getAuthorization();
 
-    if (!session || !session.user || (session.user as any).role !== "ADMIN") {
-        redirect("/auth/login");
+    if (!authorization.ok) {
+        redirect(authorization.status === 401 ? "/auth/login" : "/");
+    }
+    if (authorization.user.role !== "ADMIN") {
+        redirect("/");
     }
 
     // Статистика
@@ -77,7 +80,7 @@ export default async function AdminDashboardPage() {
                 {/* Приветствие */}
                 <div className="mb-8">
                     <h1 className="text-3xl font-bold text-[#29380E] mb-2">
-                        Добро пожаловать, {(session.user as any).firstName || "Администратор"}!
+                        Добро пожаловать, Администратор!
                     </h1>
                     <p className="text-gray-600">Панель управления EnergyMax</p>
                 </div>

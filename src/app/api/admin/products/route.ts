@@ -1,17 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { auth } from '@/lib/auth';
+import { getAuthorization, requireSameOrigin } from '@/lib/auth/authorization';
+import { Prisma } from '@prisma/client';
+import { productSchema } from './validation';
+
+function privateJson(body: unknown, init?: ResponseInit) {
+    return NextResponse.json(body, { ...init, headers: { 'Cache-Control': 'private, no-store' } });
+}
 
 // GET /api/admin/products - получить все товары (для админки)
 export async function GET(req: NextRequest) {
     try {
-        const session = await auth();
+        const authorization = await getAuthorization();
 
         // Проверка: только админы могут получать список товаров
-        if (!session || (session.user as any).role !== 'ADMIN') {
-            return NextResponse.json(
+        if (!authorization.ok || authorization.user.role !== 'ADMIN') {
+            return privateJson(
                 { success: false, error: 'Доступ запрещен' },
-                { status: 403 }
+                { status: authorization.ok ? 403 : authorization.status }
             );
         }
 
@@ -21,11 +27,11 @@ export async function GET(req: NextRequest) {
             },
         });
 
-        return NextResponse.json({ success: true, products });
-    } catch (error: any) {
-        console.error('Ошибка получения товаров:', error);
-        return NextResponse.json(
-            { success: false, error: error.message },
+        return privateJson({ success: true, products });
+    } catch {
+        console.error('Ошибка получения товаров');
+        return privateJson(
+            { success: false, error: 'Ошибка сервера' },
             { status: 500 }
         );
     }
@@ -34,16 +40,23 @@ export async function GET(req: NextRequest) {
 // POST /api/admin/products - создать новый товар
 export async function POST(req: NextRequest) {
     try {
-        const session = await auth();
+        const authorization = await getAuthorization();
 
-        if (!session || (session.user as any).role !== 'ADMIN') {
-            return NextResponse.json(
+        if (!authorization.ok || authorization.user.role !== 'ADMIN') {
+            return privateJson(
                 { success: false, error: 'Доступ запрещен' },
-                { status: 403 }
+                { status: authorization.ok ? 403 : authorization.status }
             );
         }
 
-        const body = await req.json();
+        if (!requireSameOrigin(req)) {
+            return privateJson({ success: false, error: 'Доступ запрещен' }, { status: 403 });
+        }
+
+        const body = productSchema.safeParse(await req.json().catch(() => null));
+        if (!body.success) {
+            return privateJson({ success: false, error: 'Некорректные данные товара' }, { status: 400 });
+        }
         const {
             slug,
             name,
@@ -62,15 +75,7 @@ export async function POST(req: NextRequest) {
             cautions,
             storage,
             images,
-        } = body;
-
-        // Валидация обязательных полей
-        if (!slug || !name || !category || !description || !priceKgs || !shortBenefits || !images) {
-            return NextResponse.json(
-                { success: false, error: 'Не все обязательные поля заполнены' },
-                { status: 400 }
-            );
-        }
+        } = body.data;
 
         // Проверяем уникальность slug
         const existingProduct = await prisma.product.findUnique({
@@ -78,7 +83,7 @@ export async function POST(req: NextRequest) {
         });
 
         if (existingProduct) {
-            return NextResponse.json(
+            return privateJson(
                 { success: false, error: 'Товар с таким slug уже существует' },
                 { status: 400 }
             );
@@ -93,27 +98,27 @@ export async function POST(req: NextRequest) {
                 form: form || null,
                 packInfo: packInfo || null,
                 description,
-                oldPriceKgs: oldPriceKgs ? parseInt(oldPriceKgs) : null,
-                priceKgs: parseInt(priceKgs),
+                oldPriceKgs: oldPriceKgs ?? null,
+                priceKgs,
                 inStock: inStock !== undefined ? inStock : true,
                 shortBenefits: shortBenefits,
-                forWhom: forWhom || null,
-                keyNotes: keyNotes || null,
-                howToUse: howToUse || null,
-                cautions: cautions || null,
-                storage: storage || null,
+                forWhom: forWhom ?? Prisma.DbNull,
+                keyNotes: keyNotes ?? Prisma.DbNull,
+                howToUse: howToUse ?? Prisma.DbNull,
+                cautions: cautions ?? Prisma.DbNull,
+                storage: storage ?? Prisma.DbNull,
                 images: images,
             },
         });
 
-        return NextResponse.json({
+        return privateJson({
             success: true,
             product,
         });
-    } catch (error: any) {
-        console.error('Ошибка создания товара:', error);
-        return NextResponse.json(
-            { success: false, error: error.message || 'Ошибка сервера' },
+    } catch {
+        console.error('Ошибка создания товара');
+        return privateJson(
+            { success: false, error: 'Ошибка сервера' },
             { status: 500 }
         );
     }

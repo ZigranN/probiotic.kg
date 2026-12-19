@@ -1,26 +1,18 @@
-import { auth } from "@/lib/auth";
+import { getAuthorization } from "@/lib/auth/authorization";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { ArrowLeft, Package, Calendar, DollarSign } from "lucide-react";
 
 export default async function OrdersPage() {
-    const session = await auth();
+    const authorization = await getAuthorization();
 
-    if (!session?.user) {
-        redirect("/auth/login");
-    }
-
-    const user = await prisma.user.findUnique({
-        where: { email: session.user.email! },
-    });
-
-    if (!user) {
-        redirect("/auth/login");
+    if (!authorization.ok) {
+        redirect(authorization.status === 401 ? "/auth/login" : "/");
     }
 
     const orders = await prisma.order.findMany({
-        where: { userId: user.id },
+        where: { userId: authorization.user.id },
         include: {
             items: {
                 include: {

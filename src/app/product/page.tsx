@@ -1,5 +1,7 @@
 import Catalog from "@/components/Catalog";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
     title: "Каталог — Maxilin EnergyMax",
     description:

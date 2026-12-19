@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { seller } from "@/config/seller";
 
 import ProductCard from "@/components/product/ProductCard";
 
@@ -145,7 +146,7 @@ export default async function Catalog() {
                         </p>
 
                         <a
-                            href="https://wa.me/996990105555"
+                            href={`https://wa.me/${seller.whatsappPhone}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="mt-6 inline-flex rounded-xl bg-[#21AA57] px-6 py-3 text-sm font-black text-white"

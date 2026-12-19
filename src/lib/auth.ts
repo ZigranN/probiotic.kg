@@ -12,7 +12,7 @@ import { prisma } from "@/lib/prisma";
 // ==========================================
 
 const authSecret =
-    process.env.AUTH_SECRET ??
+    process.env.AUTH_SECRET ||
     process.env.NEXTAUTH_SECRET;
 
 const googleClientId =

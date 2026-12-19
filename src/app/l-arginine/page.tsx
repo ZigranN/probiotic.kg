@@ -35,25 +35,13 @@ const mainProduct = products.find(
         "l-arginine-sublingual-gel",
 );
 
-const arginineProducts = [
-    "l-arginine-tmin",
-    "l-arginine-tmin-gvozdika",
-    "l-arginine-gvozdika",
-    "l-arginine-myata",
-]
-    .map((slug) =>
-        products.find(
-            (product) =>
-                product.slug === slug,
-        ),
-    )
-    .filter(
-        (
-            product,
-        ): product is NonNullable<
-            typeof product
-        > => Boolean(product),
-    );
+const arginineProducts = mainProduct?.variants ?? [];
+const variantImages: Record<string, string> = {
+    "arg-cumin": "/images/larginine-tmin.png",
+    "arg-cumin-clove": "/images/larginine-tmin-gvozdika.png",
+    "arg-clove": "/images/larginine-gvozdika.png",
+    "arg-mint": "/images/larginine-miata.png",
+};
 
 // ==========================================
 // SEO
@@ -422,10 +410,10 @@ function StructuredData() {
                         index + 1,
 
                     url:
-                        `${baseUrl}/product/${product.slug}`,
+                        `${baseUrl}/product/l-arginine-sublingual-gel`,
 
                     name:
-                    product.name,
+                    product.title,
                 }),
             ),
     };
@@ -863,38 +851,33 @@ export default function LArgininePage() {
                             </h2>
 
                             <p className="mx-auto mt-5 max-w-3xl text-sm leading-7 text-[#29380E]/55">
-                                Каждый вариант имеет
-                                отдельную товарную
-                                страницу, поэтому
-                                покупатель и поисковая
-                                система могут точно
-                                определить нужный вкус.
+                                Варианты представлены на общей странице товара.
+                                Уточните нужный вкус при заказе: переход на страницу
+                                товара не выбирает его автоматически.
                             </p>
                         </div>
 
                         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
                             {arginineProducts.map(
                                 (product) => {
-                                    const image =
-                                        product
-                                            .images[0];
+                                    const image = variantImages[product.id];
 
                                     return (
                                         <Link
                                             key={
-                                                product.slug
+                                                product.id
                                             }
-                                            href={`/product/${product.slug}`}
+                                            href="/product/l-arginine-sublingual-gel"
                                             className="group overflow-hidden rounded-[2rem] border border-gray-100 bg-[#F4F7F5] transition hover:-translate-y-1 hover:shadow-lg"
                                         >
                                             <div className="relative aspect-square bg-white">
                                                 {image && (
                                                     <Image
                                                         src={
-                                                            image.src
+                                                            image
                                                         }
                                                         alt={
-                                                            image.alt
+                                                            `L-Аргинин — ${product.title}`
                                                         }
                                                         fill
                                                         sizes="(max-width: 768px) 100vw, 25vw"
@@ -911,12 +894,12 @@ export default function LArgininePage() {
 
                                                 <h3 className="mt-2 text-lg font-black text-[#29380E]">
                                                     {
-                                                        product.name
+                                                        product.title
                                                     }
                                                 </h3>
 
                                                 <p className="mt-3 text-2xl font-black text-[#21AA57]">
-                                                    {product.priceKgs.toLocaleString(
+                                                    {(product.priceKgs ?? price).toLocaleString(
                                                         "ru-RU",
                                                     )}{" "}
                                                     сом

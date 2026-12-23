@@ -3,8 +3,9 @@ import { NextRequest } from 'next/server';
 
 const mocks = vi.hoisted(() => ({ auth: vi.fn(), origin: vi.fn(), put: vi.fn() }));
 vi.mock('@/lib/auth/authorization', () => ({ getAuthorization: mocks.auth, requireSameOrigin: mocks.origin }));
-vi.mock('@vercel/blob', () => ({ put: mocks.put }));
+vi.mock('@vercel/blob', async (importOriginal) => ({ ...await importOriginal<typeof import('@vercel/blob')>(), put: mocks.put }));
 import { POST } from '@/app/api/upload/route';
+import { BlobAccessError, BlobError } from '@vercel/blob';
 
 function request(bytes: Uint8Array, type = 'image/png') {
     const form = new FormData();
@@ -20,4 +21,18 @@ describe('admin image upload', () => {
     it('rejects oversized files', async () => { expect((await POST(request(new Uint8Array(4 * 1024 * 1024 + 1)))).status).toBe(400); expect(mocks.put).not.toHaveBeenCalled(); });
     it('reports absent storage configuration', async () => { vi.stubEnv('BLOB_READ_WRITE_TOKEN', ''); expect((await POST(request(png))).status).toBe(503); expect(mocks.put).not.toHaveBeenCalled(); });
     it('uploads validated files to Blob', async () => { mocks.put.mockResolvedValue({ url: 'https://example.public.blob.vercel-storage.com/products/test.png' }); const res = await POST(request(png)); expect(res.status).toBe(200); expect(mocks.put).toHaveBeenCalledWith(expect.stringMatching(/^products\/.+\.png$/), expect.any(Buffer), expect.objectContaining({ access: 'public', contentType: 'image/png' })); });
+    it.each([
+        [new BlobAccessError(), 'Blob access denied'],
+        [new BlobError('public access is incompatible with private store'), 'access-mode mismatch'],
+        [new Error('provider failure secret-example'), 'Blob provider failure'],
+    ])('sanitizes provider failures', async (error, category) => {
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+        mocks.put.mockRejectedValue(error);
+        const res = await POST(request(png));
+        expect(res.status).toBe(503);
+        expect(JSON.stringify(await res.json())).not.toContain('secret-example');
+        expect(log).toHaveBeenCalledWith(expect.stringContaining(category));
+        expect(JSON.stringify(log.mock.calls)).not.toContain('secret-example');
+        log.mockRestore();
+    });
 });

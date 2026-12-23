@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { put } from '@vercel/blob';
+import { BlobAccessError, BlobError, put } from '@vercel/blob';
 import { randomUUID } from 'crypto';
 import { getAuthorization, requireSameOrigin } from '@/lib/auth/authorization';
 
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
             );
         }
 
-        // Проверка размера (макс 5MB)
+        // Проверка размера (макс 4MB)
         if (file.size === 0 || file.size > maxSize) {
             return privateJson(
                 { success: false, error: 'Файл слишком большой. Максимум 4MB' },
@@ -71,11 +71,24 @@ export async function POST(req: NextRequest) {
         const fileName = `${randomUUID()}.${extension}`;
 
         if (!process.env.BLOB_READ_WRITE_TOKEN) {
+            console.error('[upload] Blob token missing from runtime environment');
             return privateJson({ success: false, error: 'Хранилище изображений не настроено' }, { status: 503 });
         }
-        const blob = await put(`products/${fileName}`, buffer, {
-            access: 'public', contentType: file.type, token: process.env.BLOB_READ_WRITE_TOKEN,
-        });
+        let blob;
+        try {
+            blob = await put(`products/${fileName}`, buffer, {
+                access: 'public', contentType: file.type, token: process.env.BLOB_READ_WRITE_TOKEN,
+            });
+        } catch (error) {
+            if (error instanceof BlobAccessError) {
+                console.error('[upload] Blob access denied: credentials or store permissions');
+            } else if (error instanceof BlobError && /(?:public|private).*(?:access|store)|(?:access|store).*(?:public|private)/i.test(error.message)) {
+                console.error('[upload] Possible Blob store access-mode mismatch');
+            } else {
+                console.error('[upload] Blob provider failure');
+            }
+            return privateJson({ success: false, error: 'Не удалось загрузить изображение в хранилище' }, { status: 503 });
+        }
 
         return privateJson({
             success: true,

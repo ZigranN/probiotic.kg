@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
+import { put } from '@vercel/blob';
 import { randomUUID } from 'crypto';
 import { getAuthorization, requireSameOrigin } from '@/lib/auth/authorization';
 
@@ -24,7 +23,7 @@ export async function POST(req: NextRequest) {
             return privateJson({ success: false, error: 'Доступ запрещен' }, { status: 403 });
         }
 
-        const maxSize = 5 * 1024 * 1024; // 5MB
+        const maxSize = 4 * 1024 * 1024;
         // Multipart содержит заголовки и границы; проверка Content-Length не заменяет проверку файла.
         // Без достоверного Content-Length тело разбирается до проверки фактического размера файла.
         const contentLength = req.headers.get('content-length');
@@ -43,10 +42,10 @@ export async function POST(req: NextRequest) {
         }
 
         // Проверка типа файла
-        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
         if (!allowedTypes.includes(file.type)) {
             return privateJson(
-                { success: false, error: 'Недопустимый тип файла. Разрешены: JPG, PNG, WEBP, GIF' },
+                { success: false, error: 'Недопустимый тип файла. Разрешены: JPG, PNG, WEBP' },
                 { status: 400 }
             );
         }
@@ -54,7 +53,7 @@ export async function POST(req: NextRequest) {
         // Проверка размера (макс 5MB)
         if (file.size === 0 || file.size > maxSize) {
             return privateJson(
-                { success: false, error: 'Файл слишком большой. Максимум 5MB' },
+                { success: false, error: 'Файл слишком большой. Максимум 4MB' },
                 { status: 400 }
             );
         }
@@ -62,34 +61,25 @@ export async function POST(req: NextRequest) {
         const buffer = Buffer.from(await file.arrayBuffer());
         const jpeg = buffer.length >= 3 && buffer.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]));
         const png = buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
-        const gif = buffer.length >= 6 && ['GIF87a', 'GIF89a'].includes(buffer.toString('ascii', 0, 6));
         const webp = buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP';
-        const extension = (file.type === 'image/jpeg' || file.type === 'image/jpg') && jpeg ? 'jpg'
+        const extension = file.type === 'image/jpeg' && jpeg ? 'jpg'
             : file.type === 'image/png' && png ? 'png'
-            : file.type === 'image/gif' && gif ? 'gif'
             : file.type === 'image/webp' && webp ? 'webp' : null;
         if (!extension) {
             return privateJson({ success: false, error: 'Содержимое файла не соответствует типу изображения' }, { status: 400 });
         }
         const fileName = `${randomUUID()}.${extension}`;
 
-        // Путь к папке uploads в public
-        const uploadDir = join(process.cwd(), 'public', 'uploads');
-
-        // Создаем папку если её нет
-        await mkdir(uploadDir, { recursive: true });
-
-        // Конвертируем файл в Buffer и сохраняем
-        const filePath = join(uploadDir, fileName);
-
-        await writeFile(filePath, buffer, { flag: 'wx' });
-
-        // Возвращаем публичный URL
-        const publicUrl = `/uploads/${fileName}`;
+        if (!process.env.BLOB_READ_WRITE_TOKEN) {
+            return privateJson({ success: false, error: 'Хранилище изображений не настроено' }, { status: 503 });
+        }
+        const blob = await put(`products/${fileName}`, buffer, {
+            access: 'public', contentType: file.type, token: process.env.BLOB_READ_WRITE_TOKEN,
+        });
 
         return privateJson({
             success: true,
-            url: publicUrl,
+            url: blob.url,
             fileName: fileName,
         });
 

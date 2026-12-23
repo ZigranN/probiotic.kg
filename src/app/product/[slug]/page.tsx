@@ -23,10 +23,7 @@ import ReviewsList from "@/components/product/ReviewsList";
 
 import { seller } from "@/config/seller";
 
-import {
-    products,
-    type Product,
-} from "@/lib/content";
+import { type Product } from "@/lib/content";
 
 import { readCommerceCatalog, readCommerceProduct, type CommerceVariant } from "@/lib/commerce/read";
 
@@ -62,14 +59,6 @@ type DbCommerceProduct = {
 // не переписывает SEO-контент страницы.
 // ==========================================
 
-function getContentProduct(
-    slug: string,
-): Product | undefined {
-    return products.find(
-        (product) =>
-            product.slug === slug,
-    );
-}
 
 // ==========================================
 // CANONICAL
@@ -164,7 +153,7 @@ export async function generateMetadata({
     const { slug } =
         await params;
 
-    const product = getContentProduct(slug) ?? (await readCommerceProduct(slug).catch(() => null))?.content;
+    const product = (await readCommerceProduct(slug).catch(() => null))?.content;
 
     if (!product) {
         return {
@@ -1054,7 +1043,7 @@ export default async function ProductPage({
                     <div className="mt-20">
                         <ProductTabs
                             product={
-                                product as never
+                                product
                             }
                         />
                     </div>

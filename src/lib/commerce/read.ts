@@ -14,7 +14,8 @@ export type CommerceVariant = {
 
 const select = {
     id: true, slug: true, name: true, description: true, images: true,
-    category: true, heroTag: true, packInfo: true,
+    category: true, heroTag: true, packInfo: true, subtitle: true, composition: true,
+    shortBenefits: true, howToUse: true, cautions: true, seoTitle: true, seoDescription: true, relatedSlugs: true,
     priceKgs: true, oldPriceKgs: true, inStock: true, isActive: true,
     saleVariants: {
         orderBy: { sortOrder: "asc" as const },
@@ -41,8 +42,17 @@ function present(row: Row) {
         description: row.description, shortBenefits: [], images, variants: [], availability: "check", priceKgs: row.priceKgs,
     };
     const variants = row.saleVariants.filter((variant) => variant.isActive && variant.kind === "FIXED");
-    return { ...row, name: row.name, description: original?.description ?? row.description,
-        images: images.length ? images : content.images, content: { ...content, name: row.name, images: images.length ? images : content.images },
+    const strings = (value: unknown, fallback: string[] | undefined) => Array.isArray(value)
+        ? value.filter((item): item is string => typeof item === "string") : fallback;
+    const merged = { ...content, name: row.name, description: row.description,
+        subtitle: row.subtitle ?? content.subtitle, composition: row.composition ?? content.composition,
+        shortBenefits: strings(row.shortBenefits, content.shortBenefits) ?? [],
+        howToUse: strings(row.howToUse, content.howToUse), cautions: strings(row.cautions, content.cautions),
+        relatedSlugs: strings(row.relatedSlugs, content.relatedSlugs),
+        seoTitle: row.seoTitle ?? content.seoTitle, seoDescription: row.seoDescription ?? content.seoDescription,
+        images: Array.isArray(row.images) ? images : content.images };
+    return { ...row, name: row.name, description: row.description,
+        images: merged.images, content: merged,
         variants, displayPrice: variants.length ? Math.min(...variants.map((variant) => variant.priceKgs)) : row.priceKgs,
         available: row.inStock && (row.saleVariants.length === 0 || variants.some((variant) => variant.availability === "IN_STOCK")),
     };

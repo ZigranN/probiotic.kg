@@ -68,6 +68,11 @@ export default async function DashboardPage() {
                             </div>
 
                             <nav className="space-y-2">
+                                {authorization.user.role === "ADMIN" && (
+                                    <Link href="/admin" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-[#F4F7F5] transition-colors text-[#29380E] font-bold">
+                                        Панель администратора
+                                    </Link>
+                                )}
                                 <Link
                                     href="/dashboard/orders"
                                     className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-[#F4F7F5] transition-colors text-[#29380E] font-bold"

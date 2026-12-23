@@ -11,9 +11,8 @@ export default function Footer() {
     return (
         <footer
             id="footer"
-            className="relative mt-2 overflow-hidden bg-[#29380E] pt-10 pb-6 text-white"
+            className="relative mt-2 overflow-hidden bg-[#123D32] pt-12 pb-6 text-white"
         >
-            <div className="absolute top-0 right-0 h-72 w-72 -translate-y-1/2 translate-x-1/3 rounded-full bg-[#405E0D] opacity-30 blur-3xl" />
 
             <div className="container relative z-10 mx-auto px-4 md:px-12">
                 <div className="mb-8 grid grid-cols-1 gap-8 border-b border-white/10 pb-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
@@ -45,7 +44,7 @@ export default function Footer() {
 
                     {footerNavigation.map((group) => (
                         <nav key={group.label} aria-label={group.label}>
-                            <h4 className="mb-4 text-sm font-bold text-[#D4AF37]">{group.label}</h4>
+                            <h4 className="mb-4 text-sm font-bold text-[#e2c99e]">{group.label}</h4>
                             <ul className="space-y-2 text-xs text-white/70">
                                 {group.links.map((link) => (
                                     <li key={link.href}>
@@ -58,7 +57,7 @@ export default function Footer() {
 
                     {/* Контакты */}
                     <div>
-                        <h4 className="mb-4 text-sm font-bold text-[#D4AF37]">
+                        <h4 className="mb-4 text-sm font-bold text-[#e2c99e]">
                             Контакты
                         </h4>
 

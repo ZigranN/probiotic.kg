@@ -2,29 +2,29 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { firstProductImage, type CartProduct } from "./product-types";
 
 export default function ProductCard({ product }: { product: CartProduct & { description: string; oldPriceKgs: number | null; available: boolean } }) {
     const image = firstProductImage(product.images);
 
     return (
-        <div className="bg-white p-4 rounded-[2.5rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 flex flex-col h-full group relative overflow-hidden">
+        <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#d7e0d7] bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
             {/* Бэдж скидки или Хит */}
             {product.available && (
-                <div className="absolute top-6 left-6 z-10 bg-green-500 text-white text-[10px] font-black px-3 py-1 rounded-full shadow-lg animate-pulse">
+                <div className="absolute left-6 top-6 z-10 rounded-full bg-[#123D32] px-3 py-1 text-[10px] font-bold text-white">
                     В НАЛИЧИИ
                 </div>
             )}
 
             {/* Изображение */}
-            <div className="relative h-64 w-full mb-4 rounded-[2rem] bg-[#F4F7F5] overflow-hidden flex items-center justify-center p-6">
+            <div className="relative mb-4 flex h-64 w-full items-center justify-center overflow-hidden rounded-xl bg-[#F4F6EF] p-6">
                 {image?.src ? (
                     <Image
                         src={image.src}
                         alt={image.alt || product.name}
                         fill
-                        className="object-contain transition-transform duration-700 group-hover:scale-110"
+                        className="object-contain transition-transform duration-300 group-hover:scale-105"
                     />
                 ) : (
                     <span className="text-sm text-gray-500">Изображение отсутствует</span>
@@ -33,19 +33,14 @@ export default function ProductCard({ product }: { product: CartProduct & { desc
 
             {/* Текст */}
             <div className="flex flex-col flex-grow px-2">
-                <div className="flex items-center gap-2 mb-2">
-                    <Zap className="w-3 h-3 text-[#D4AF37] fill-current" />
-                    <span className="text-[10px] font-bold text-[#A8A496] uppercase tracking-widest">EnergyMax Group</span>
-                </div>
-
-                <h3 className="text-xl font-black text-[#29380E] mb-2 leading-tight uppercase italic">
+                <h3 className="mb-2 text-xl font-bold leading-tight text-[#202B27]">
                     {product.name}
                 </h3>
 
-                <p className="text-xs text-[#A8A496] line-clamp-2 mb-6 font-medium">
+                <p className="mb-6 line-clamp-2 text-sm leading-relaxed text-[#53665b]">
                     {product.description}
                 </p>
-                <p className="text-xs mb-3">{product.available ? "В наличии" : "Нет в наличии"}</p>
+                <p className="mb-3 text-xs font-medium text-[#53665b]">{product.available ? "В наличии" : "Нет в наличии"}</p>
 
                 {/* Цена и Кнопка */}
                 <div className="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
@@ -55,7 +50,7 @@ export default function ProductCard({ product }: { product: CartProduct & { desc
                                 {product.oldPriceKgs} сом
                             </span>
                         )}
-                        <span className="text-xl font-black text-[#21AA57]">
+                        <span className="text-xl font-bold text-[#123D32]">
                             от {product.priceKgs} <span className="text-xs">сом</span>
                         </span>
                     </div>
@@ -63,7 +58,8 @@ export default function ProductCard({ product }: { product: CartProduct & { desc
                     <div className="flex gap-2">
                         <Link
                             href={`/product/${product.slug}`}
-                            className="p-3 bg-[#F4F7F5] rounded-xl text-[#29380E] hover:bg-[#29380E] hover:text-white transition-all"
+                            aria-label={`Подробнее: ${product.name}`}
+                            className="rounded-xl bg-[#F4F6EF] p-3 text-[#123D32] transition-colors hover:bg-[#123D32] hover:text-white"
                         >
                             <ArrowRight className="w-5 h-5" />
                         </Link>

@@ -24,6 +24,10 @@ import {
 
 import { seller } from "@/config/seller";
 import { products } from "@/lib/content";
+import { readCommerceProduct } from "@/lib/commerce/read";
+import ProductTabs from "@/components/product/ProductTabs";
+
+export const dynamic = "force-dynamic";
 
 // ==========================================
 // PRODUCT DATA
@@ -452,7 +456,8 @@ function StructuredData() {
 // PAGE
 // ==========================================
 
-export default function LArgininePage() {
+export default async function LArgininePage() {
+    const managedProduct = await readCommerceProduct("l-arginine-sublingual-gel").catch(() => null);
     const price =
         mainProduct?.priceKgs ??
         2800;
@@ -470,6 +475,10 @@ export default function LArgininePage() {
             <StructuredData />
 
             <main className="min-h-screen bg-[#F4F7F5] pb-24">
+                {managedProduct && <section className="container mx-auto px-4 py-10 md:px-6" aria-label="Информация о товаре">
+                    <h2 className="mb-4 text-2xl font-bold">{managedProduct.name}</h2>
+                    <ProductTabs product={managedProduct.content} />
+                </section>}
                 {/* ==================================
                     HERO
                 ================================== */}

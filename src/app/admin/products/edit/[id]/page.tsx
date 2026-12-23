@@ -12,7 +12,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     const { id } = await params;
     const product = await prisma.product.findUnique({
         where: { id },
-        select: { id: true, name: true, slug: true, description: true, priceKgs: true, oldPriceKgs: true, inStock: true, isActive: true, isFeatured: true,
+        select: { id: true, name: true, slug: true, description: true, subtitle: true, composition: true, shortBenefits: true, howToUse: true, cautions: true, seoTitle: true, seoDescription: true, relatedSlugs: true, priceKgs: true, oldPriceKgs: true, inStock: true, isActive: true, isFeatured: true, images: true,
             saleVariants: { where: { kind: 'FIXED' }, select: { id: true, name: true, sku: true, unitLabel: true, unitsPerPack: true, priceKgs: true, availability: true, isActive: true } } },
     });
     if (!product) notFound();

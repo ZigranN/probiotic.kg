@@ -29,4 +29,21 @@ describe("public commerce reads", () => {
         db.findMany.mockRejectedValue(new Error("unavailable"));
         await expect(readCommerceCatalog()).rejects.toThrow("unavailable");
     });
+    it("prefers saved images and respects an explicitly empty gallery", async () => {
+        const known = { ...row, slug: 'maxilin-liquid' };
+        db.findUnique.mockResolvedValueOnce({ ...known, images: [{ src: '/new.jpg', alt: 'New' }] })
+            .mockResolvedValueOnce({ ...known, images: [] }).mockResolvedValueOnce({ ...known, images: null });
+        expect((await readCommerceProduct(known.slug))?.content.images).toEqual([{ src: '/new.jpg', alt: 'New' }]);
+        expect((await readCommerceProduct(known.slug))?.content.images).toEqual([]);
+        expect((await readCommerceProduct(known.slug))?.content.images.length).toBeGreaterThan(0);
+    });
+    it("uses saved content, preserves null fallbacks, and respects explicit clears", async () => {
+        db.findUnique.mockResolvedValueOnce({ ...row, slug: 'maxilin-liquid', description: 'Edited', composition: '', howToUse: [], cautions: ['Caution'], seoTitle: 'SEO', shortBenefits: ['Benefit'] });
+        const content = (await readCommerceProduct('maxilin-liquid'))?.content;
+        expect(content).toMatchObject({ description: 'Edited', composition: '', howToUse: [], cautions: ['Caution'], seoTitle: 'SEO', shortBenefits: ['Benefit'] });
+        db.findUnique.mockResolvedValueOnce({ ...row, slug: 'maxilin-liquid', composition: null });
+        expect((await readCommerceProduct('maxilin-liquid'))?.content.composition).toBeTruthy();
+        db.findUnique.mockResolvedValueOnce({ ...row, composition: 'New composition', howToUse: ['Instruction'] });
+        expect((await readCommerceProduct(row.slug))?.content).toMatchObject({ composition: 'New composition', howToUse: ['Instruction'] });
+    });
 });

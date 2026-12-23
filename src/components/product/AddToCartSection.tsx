@@ -34,7 +34,7 @@ export default function AddToCartSection({ product, variants }: { product: CartP
     return (
         <div>
         {variants.length > 0 ? <label className="block mb-4">Вариант
-            <select className="block w-full rounded-xl border p-3 mt-2" value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
+            <select className="mt-2 block min-h-12 w-full rounded-xl border border-[#d7e0d7] bg-white p-3 text-[#202B27]" value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
                 {variants.map((variant) => <option key={variant.id} value={variant.id}>{variant.name} — {variant.priceKgs.toLocaleString("ru-RU")} сом — {variant.availability === "IN_STOCK" ? "в наличии" : variant.availability === "PREORDER" ? "под заказ" : "нет в наличии"}</option>)}
             </select>
         </label> : <p className="mb-4">Варианты и наличие уточняются.</p>}
@@ -42,7 +42,7 @@ export default function AddToCartSection({ product, variants }: { product: CartP
         <button
             onClick={handleAdd}
             disabled={!product.inStock || !selected || selected.kind !== "FIXED" || selected.availability !== "IN_STOCK" || selected.priceKgs <= 0}
-            className="w-full bg-[#21AA57] text-white py-5 rounded-2xl font-black text-xl flex items-center justify-center gap-3 hover:bg-[#1d914a] transition-all active:scale-95 shadow-xl shadow-[#21AA57]/20 disabled:opacity-50"
+            className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-[#123D32] px-5 py-4 text-base font-bold text-white transition-colors hover:bg-[#205b49] disabled:opacity-50"
         >
             <ShoppingCart className="w-6 h-6" />
             Добавить в корзину

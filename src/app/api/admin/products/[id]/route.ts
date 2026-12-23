@@ -84,6 +84,10 @@ export async function PATCH(
             );
         }
 
+        if (body.images && body.images.length > Math.max(4, Array.isArray(existingProduct.images) ? existingProduct.images.length : 0)) {
+            return privateJson({ success: false, error: 'Нельзя увеличить галерею сверх допустимого размера' }, { status: 400 });
+        }
+
         // Обновляем товар
         const product = await prisma.product.update({
             where: { id },
@@ -95,6 +99,11 @@ export async function PATCH(
                 ...(body.form !== undefined && { form: body.form || null }),
                 ...(body.packInfo !== undefined && { packInfo: body.packInfo || null }),
                 ...(body.description && { description: body.description }),
+                ...(body.subtitle !== undefined && { subtitle: body.subtitle }),
+                ...(body.composition !== undefined && { composition: body.composition }),
+                ...(body.seoTitle !== undefined && { seoTitle: body.seoTitle }),
+                ...(body.seoDescription !== undefined && { seoDescription: body.seoDescription }),
+                ...(body.relatedSlugs !== undefined && { relatedSlugs: body.relatedSlugs ?? Prisma.DbNull }),
                 ...(body.oldPriceKgs !== undefined && { oldPriceKgs: body.oldPriceKgs }),
                 ...(body.priceKgs !== undefined && { priceKgs: body.priceKgs }),
                 ...(body.inStock !== undefined && { inStock: body.inStock }),

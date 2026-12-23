@@ -57,12 +57,13 @@ export default function Header() {
 
     return (
         <>
-            <header className="sticky top-0 z-50 border-b border-[#A8A496]/20 bg-white shadow-sm">
+            <header className="sticky top-0 z-50 border-b border-[#d7e0d7] bg-white shadow-sm">
                 <div className="container mx-auto flex min-h-[70px] items-center justify-between gap-3 px-4 md:px-6">
                     <Link href="/" aria-label="probiotic.kg — главная" onClick={closeMenu} className="shrink-0">
                         <Image src="/images/logo-main.webp" alt="probiotic.kg — Максилин и продукция EnergyMax" width={130} height={36} priority className="h-auto w-[115px]" />
                     </Link>
                     <nav aria-label="Основная навигация" className="hidden items-center gap-1 xl:flex">
+                        <Link href="/" onClick={closeMenu} className="rounded-lg px-2 py-3 text-xs font-bold text-[#123D32] hover:bg-[#F4F6EF]">Главная</Link>
                         {headerNavigation.map((item) => "href" in item ? (
                             <Link key={item.label} href={item.href} onClick={closeMenu} className="rounded-lg px-2 py-3 text-xs font-bold text-[#29380E] hover:bg-[#F4F7F5]">{item.label}</Link>
                         ) : (
@@ -75,9 +76,10 @@ export default function Header() {
                                 </div>}
                             </div>
                         ))}
+                        <Link href="/#footer" onClick={closeMenu} className="rounded-lg px-2 py-3 text-xs font-bold text-[#123D32] hover:bg-[#F4F6EF]">Контакты</Link>
                     </nav>
                     <div className="hidden items-center gap-2 xl:flex">
-                        <Link href={partnerLink.href} className="rounded-full bg-[#21AA57] px-4 py-3 text-xs font-bold text-white hover:bg-[#1d914a]">{partnerLink.label}</Link>
+                        <Link href={partnerLink.href} className="rounded-full bg-[#123D32] px-4 py-3 text-xs font-bold text-white hover:bg-[#205b49]">{partnerLink.label}</Link>
                         <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="Написать в WhatsApp" className="rounded-full p-2 text-[#21AA57]"><MessageCircle className="h-5 w-5" aria-hidden="true" /></a>
                         <Link href="/cart" aria-label={`Корзина, товаров: ${totalItems}`} className="relative rounded-full p-2 text-[#29380E]"><ShoppingCart className="h-5 w-5" aria-hidden="true" />{totalItems > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-[#D4AF37] px-1 text-[10px] text-white">{totalItems}</span>}</Link>
                         <Link href={session ? "/dashboard" : "/auth/login"} aria-label={session ? "Кабинет" : "Войти"} className="rounded-full p-2 text-[#29380E]"><User className="h-5 w-5" aria-hidden="true" /></Link>
@@ -98,7 +100,8 @@ export default function Header() {
                             </div>
                         ))}
                         <div className="mt-3 grid gap-2 border-t border-gray-100 pt-4">
-                            <Link href={partnerLink.href} onClick={closeMenu} className="rounded-xl bg-[#21AA57] px-4 py-3 text-center font-bold text-white">{partnerLink.label}</Link>
+                            <Link href={partnerLink.href} onClick={closeMenu} className="rounded-xl bg-[#123D32] px-4 py-3 text-center font-bold text-white">{partnerLink.label}</Link>
+                            <Link href="/#footer" onClick={closeMenu} className="px-3 py-3 text-sm font-bold text-[#123D32]">Контакты</Link>
                             <Link href="/cart" onClick={closeMenu} className="px-3 py-2 text-sm font-bold text-[#29380E]">Корзина ({totalItems})</Link>
                             <Link href={session ? "/dashboard" : "/auth/login"} onClick={closeMenu} className="px-3 py-2 text-sm font-bold text-[#29380E]">{session ? "Кабинет" : "Войти"}</Link>
                             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={closeMenu} className="px-3 py-2 text-sm font-bold text-[#21AA57]">WhatsApp</a>

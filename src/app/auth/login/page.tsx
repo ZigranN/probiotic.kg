@@ -31,7 +31,7 @@ export default function LoginPage() {
             if (result?.error) {
                 setError(result.error);
             } else {
-                router.push("/dashboard");
+                router.push("/auth/redirect");
                 router.refresh();
             }
         } catch (err: unknown) {
@@ -42,7 +42,7 @@ export default function LoginPage() {
     };
 
     const handleGoogleSignIn = () => {
-        signIn("google", { callbackUrl: "/dashboard" });
+        signIn("google", { callbackUrl: "/auth/redirect" });
     };
 
     return (

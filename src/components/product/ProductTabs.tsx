@@ -9,6 +9,7 @@ interface ProductTabsProduct {
     description?: string | null;
     composition?: string | null;
     howToUse?: unknown;
+    cautions?: string[];
 }
 
 interface Tab {
@@ -59,7 +60,7 @@ export default function ProductTabs({
     const content = useMemo<Record<TabId, React.ReactNode>>(
         () => ({
             description: product.description?.trim() ? (
-                <p>{product.description.trim()}</p>
+                <div><p>{product.description.trim()}</p>{product.cautions && product.cautions.length > 0 && <div><h3>Противопоказания</h3><ul>{product.cautions.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul></div>}</div>
             ) : (
                 <p>
                     Подробное описание товара уточняется.
@@ -125,6 +126,7 @@ export default function ProductTabs({
         [
             product.description,
             product.composition,
+            product.cautions,
             howToUse,
         ],
     );

@@ -6,10 +6,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Plus, X, Save } from "lucide-react";
+import ImageUploader from "@/components/admin/ImageUploader";
 
 export default function NewProductPage() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
+    const [uploading, setUploading] = useState(false);
     const [error, setError] = useState("");
 
     const [formData, setFormData] = useState({
@@ -20,6 +22,10 @@ export default function NewProductPage() {
         form: "",
         packInfo: "",
         description: "",
+        subtitle: "",
+        composition: "",
+        seoTitle: "",
+        seoDescription: "",
         oldPriceKgs: "",
         priceKgs: "",
         inStock: true,
@@ -31,9 +37,8 @@ export default function NewProductPage() {
     const [howToUse, setHowToUse] = useState<string[]>([""]);
     const [cautions, setCautions] = useState<string[]>([""]);
     const [storage, setStorage] = useState<string[]>([""]);
-    const [images, setImages] = useState<Array<{ src: string; alt: string }>>([
-        { src: "", alt: "" },
-    ]);
+    const [relatedSlugs, setRelatedSlugs] = useState("");
+    const [images, setImages] = useState<Array<{ src: string; alt: string }>>([]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -52,6 +57,7 @@ export default function NewProductPage() {
                     howToUse: howToUse.filter((h) => h.trim()).length > 0 ? howToUse.filter((h) => h.trim()) : null,
                     cautions: cautions.filter((c) => c.trim()).length > 0 ? cautions.filter((c) => c.trim()) : null,
                     storage: storage.filter((s) => s.trim()).length > 0 ? storage.filter((s) => s.trim()) : null,
+                    relatedSlugs: relatedSlugs.split('\n').map(s => s.trim()).filter(Boolean),
                     images: images.filter((img) => img.src.trim()),
                 }),
             });
@@ -108,6 +114,11 @@ export default function NewProductPage() {
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="bg-white rounded-2xl p-6 space-y-3">
+                        {([['subtitle', 'Краткое описание'], ['composition', 'Состав'], ['seoTitle', 'SEO заголовок'], ['seoDescription', 'SEO описание']] as const).map(([key, label]) => <label key={key} className="block">{label}<textarea maxLength={10000} className="block w-full border p-2" value={formData[key]} onChange={e => setFormData({ ...formData, [key]: e.target.value })} /></label>)}
+                        {([['Применение', howToUse, setHowToUse], ['Противопоказания', cautions, setCautions]] as const).map(([label, value, setter]) => <label key={label} className="block">{label} (по одному пункту на строку)<textarea className="block w-full border p-2" value={value.join('\n')} onChange={e => setter(e.target.value.split('\n'))} /></label>)}
+                        <label className="block">Связанные товары: slug (по одному на строку)<textarea className="block w-full border p-2" value={relatedSlugs} onChange={e => setRelatedSlugs(e.target.value)} /></label>
+                    </div>
                     {/* Основная информация */}
                     <div className="bg-white rounded-2xl p-6">
                         <h2 className="text-xl font-semibold text-[#29380E] mb-4">
@@ -298,6 +309,7 @@ export default function NewProductPage() {
                     {/* Изображения */}
                     <div className="bg-white rounded-2xl p-6">
                         <h2 className="text-xl font-semibold text-[#29380E] mb-4">Изображения *</h2>
+                        <ImageUploader images={images} onChange={setImages} onUploadingChange={setUploading} />
                         {images.map((image, index) => (
                             <div key={index} className="space-y-2 mb-4">
                                 <div className="flex gap-2">
@@ -341,6 +353,7 @@ export default function NewProductPage() {
                         ))}
                         <button
                             type="button"
+                            disabled={images.length >= 4 || uploading}
                             onClick={() => setImages([...images, { src: "", alt: "" }])}
                             className="flex items-center gap-2 text-[#21AA57] hover:text-[#1a8a46] transition"
                         >
@@ -353,7 +366,7 @@ export default function NewProductPage() {
                     <div className="flex gap-4">
                         <button
                             type="submit"
-                            disabled={loading}
+                            disabled={loading || uploading}
                             className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#21AA57] text-white rounded-full font-medium hover:bg-[#1a8a46] transition disabled:opacity-50"
                         >
                             <Save className="w-5 h-5" />

@@ -374,23 +374,14 @@ export default async function HomePage() {
                     HERO
                 ================================== */}
 
-                <section className="relative overflow-hidden bg-[#29380E] text-white">
-                    <div
-                        aria-hidden="true"
-                        className="absolute inset-0"
-                    >
-                        <div className="absolute -left-32 -top-32 h-[520px] w-[520px] rounded-full bg-[#21AA57]/25 blur-3xl" />
-
-                        <div className="absolute -right-32 bottom-0 h-[420px] w-[420px] rounded-full bg-white/5 blur-3xl" />
-                    </div>
-
-                    <div className="container relative z-10 mx-auto grid min-h-[660px] items-center gap-12 px-4 py-16 md:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
+                <section className="overflow-hidden bg-[#123D32] text-white">
+                    <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-12 md:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-16 lg:py-24">
                         {/* TEXT */}
 
                         <div>
-                            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2">
+                            <div className="mb-5 inline-flex items-center gap-2">
                                 <Sparkles
-                                    className="h-4 w-4 text-[#21AA57]"
+                                    className="h-4 w-4 text-[#e2c99e]"
                                     aria-hidden="true"
                                 />
 
@@ -400,9 +391,9 @@ export default async function HomePage() {
                                 </span>
                             </div>
 
-                            <h1 className="max-w-5xl text-4xl leading-[0.95] font-black tracking-tight uppercase italic md:text-6xl lg:text-7xl">
+                            <h1 className="max-w-3xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
                                 Максилин
-                                <span className="text-[#21AA57]">
+                                <span className="text-[#d9e7d8]">
                                     {" "}
                                     и EnergyMax
                                 </span>
@@ -410,7 +401,7 @@ export default async function HomePage() {
                                 в Кыргызстане
                             </h1>
 
-                            <p className="mt-7 max-w-3xl text-base leading-8 text-white/65 md:text-lg">
+                            <p className="mt-6 max-w-xl text-base leading-7 text-white/80 md:text-lg">
                                 Жидкий
                                 кисломолочный
                                 Максилин,
@@ -426,7 +417,7 @@ export default async function HomePage() {
                                 EnergyMax.
                             </p>
 
-                            <p className="mt-4 max-w-3xl text-sm leading-7 text-white/50">
+                            <p className="mt-4 max-w-xl text-sm leading-7 text-white/70">
                                 Здесь можно
                                 сравнить формы,
                                 узнать о штамме
@@ -442,7 +433,7 @@ export default async function HomePage() {
                             <div className="mt-8 flex flex-wrap gap-3">
                                 <Link
                                     href="/product"
-                                    className="inline-flex items-center gap-2 rounded-2xl bg-[#21AA57] px-6 py-4 text-sm font-black text-white transition-transform hover:scale-[1.02]"
+                                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#123D32] transition-colors hover:bg-[#e6eee4]"
                                 >
                                     Смотреть
                                     каталог
@@ -454,10 +445,10 @@ export default async function HomePage() {
                                 </Link>
 
                                 <Link
-                                    href="/business"
-                                    className="inline-flex items-center gap-2 rounded-2xl border border-white/30 px-6 py-4 text-sm font-black text-white transition hover:bg-white/10"
+                                    href="/maxilin"
+                                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/50 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
                                 >
-                                    Стать партнёром
+                                    О продукции
                                 </Link>
                                 <a
                                     href={
@@ -465,7 +456,7 @@ export default async function HomePage() {
                                     }
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-6 py-4 text-sm font-black text-white transition hover:bg-white/10"
+                                    className="inline-flex min-h-12 items-center gap-2 px-2 py-3 text-sm font-bold text-white/85 hover:text-white"
                                 >
                                     <MessageCircle
                                         className="h-4 w-4"
@@ -481,7 +472,7 @@ export default async function HomePage() {
                                 <Link href="/mentorship" className="hover:text-white">Наставничество</Link>
                             </div>
 
-                            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-xs font-bold text-white/45">
+                            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-xs font-bold text-white/70">
                                 <span>
                                     Максилин
                                 </span>
@@ -507,13 +498,8 @@ export default async function HomePage() {
 
                         {/* VISUAL */}
 
-                        <div className="relative mx-auto w-full max-w-xl">
-                            <div
-                                aria-hidden="true"
-                                className="absolute inset-10 rounded-full bg-[#21AA57]/20 blur-3xl"
-                            />
-
-                            <div className="relative grid grid-cols-2 gap-3">
+                        <div className="relative mx-auto w-full max-w-md lg:max-w-xl">
+                            <div className="relative grid grid-cols-4 gap-2 lg:grid-cols-2 lg:gap-3">
                                 <HeroProduct
                                     href="/product/maxilin-liquid"
                                     src="/images/maxilinAlmata.jpeg"
@@ -550,9 +536,9 @@ export default async function HomePage() {
                     QUICK ENTITY LINKS
                 ================================== */}
 
-                <section className="relative z-10 -mt-7">
-                    <div className="container mx-auto px-4 md:px-6">
-                        <div className="grid overflow-hidden rounded-[2.25rem] border border-gray-100 bg-white shadow-xl shadow-black/5 md:grid-cols-3">
+                <section aria-label="Разделы продукции" className="border-b border-[#d7e0d7] bg-white">
+                    <div className="mx-auto max-w-7xl px-5 md:px-8">
+                        <div className="grid md:grid-cols-3">
                             <QuickLink
                                 href="/maxilin"
                                 icon={
@@ -827,7 +813,7 @@ export default async function HomePage() {
 
                 <section
                     id="catalog"
-                    className="scroll-mt-28 border-y border-gray-100 bg-white py-20 md:py-24"
+                    className="scroll-mt-28 border-y border-[#d7e0d7] bg-white py-16 md:py-24"
                 >
                     <div className="container mx-auto px-4 md:px-6">
                         <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
@@ -837,7 +823,7 @@ export default async function HomePage() {
                                     EnergyMax
                                 </p>
 
-                                <h2 className="mt-3 text-3xl font-black tracking-tight text-[#29380E] uppercase italic md:text-5xl">
+                                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#123D32] md:text-5xl">
                                     Выберите
                                     <span className="text-[#21AA57]">
                                         {" "}
@@ -882,7 +868,7 @@ export default async function HomePage() {
                                             href={
                                                 href
                                             }
-                                            className="group overflow-hidden rounded-[2rem] border border-gray-100 bg-[#F4F7F5] transition hover:-translate-y-1 hover:shadow-xl"
+                                            className="group overflow-hidden rounded-2xl border border-[#d7e0d7] bg-white transition-shadow hover:shadow-md"
                                         >
                                             <div className="relative aspect-[4/3] bg-white">
                                                 {image && (
@@ -909,7 +895,7 @@ export default async function HomePage() {
                                                     </p>
                                                 )}
 
-                                                <h3 className="mt-2 text-xl font-black text-[#29380E]">
+                                                <h3 className="mt-2 text-xl font-bold text-[#123D32]">
                                                     {
                                                         product.name
                                                     }
@@ -924,7 +910,7 @@ export default async function HomePage() {
                                                 )}
 
                                                 <div className="mt-5 flex items-end justify-between gap-3">
-                                                    <p className="text-2xl font-black text-[#21AA57]">
+                                                    <p className="text-2xl font-bold text-[#123D32]">
                                                         от {product.displayPrice.toLocaleString(
                                                             "ru-RU",
                                                         )}{" "}
@@ -1030,6 +1016,22 @@ export default async function HomePage() {
                 {/* ==================================
                     TRUST
                 ================================== */}
+
+                <section className="bg-[#e8eee5] py-16 md:py-24">
+                    <div className="mx-auto grid max-w-7xl gap-8 px-5 md:px-8 lg:grid-cols-2 lg:items-end lg:gap-16">
+                        <div>
+                            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#53665b]">Партнёрство EnergyMax</p>
+                            <h2 className="mt-4 max-w-xl text-3xl font-semibold tracking-tight text-[#123D32] md:text-5xl">Возможности для партнёров</h2>
+                        </div>
+                        <div>
+                            <p className="max-w-xl text-base leading-7 text-[#40564a]">Узнайте о партнёрстве, маркетинг-плане и наставничестве на отдельных страницах.</p>
+                            <div className="mt-6 flex flex-wrap gap-3">
+                                <Link href="/business" className="inline-flex min-h-12 items-center rounded-full bg-[#123D32] px-6 py-3 text-sm font-bold text-white hover:bg-[#205b49]">О партнёрстве</Link>
+                                <Link href="/mentorship" className="inline-flex min-h-12 items-center rounded-full border border-[#628B70] px-6 py-3 text-sm font-bold text-[#123D32] hover:bg-white">Наставничество</Link>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
                 <section className="border-y border-gray-100 bg-white py-20 md:py-24">
                     <div className="container mx-auto px-4 md:px-6">
@@ -1207,17 +1209,17 @@ function HeroProduct({
     return (
         <Link
             href={href}
-            className="group relative aspect-square overflow-hidden rounded-[2rem] border border-white/10 bg-white/5"
+            className="group relative aspect-square overflow-hidden rounded-xl bg-[#F4F6EF]"
         >
             <Image
                 src={src}
                 alt={alt}
                 fill
                 sizes="(max-width: 768px) 45vw, 22vw"
-                className="object-contain p-5 transition-transform duration-300 group-hover:scale-105"
+                className="object-contain p-2 transition-transform duration-300 group-hover:scale-105 lg:p-5"
             />
 
-            <span className="absolute bottom-3 left-3 rounded-full bg-[#29380E]/85 px-3 py-1.5 text-[9px] font-black tracking-wider text-white uppercase backdrop-blur-md">
+            <span className="absolute bottom-1 left-1 rounded bg-[#123D32] px-1.5 py-1 text-[9px] font-bold text-white lg:bottom-3 lg:left-3 lg:px-3">
                 {label}
             </span>
         </Link>
@@ -1242,7 +1244,7 @@ function QuickLink({
     return (
         <Link
             href={href}
-            className="group flex items-center gap-4 border-b border-gray-100 p-6 transition hover:bg-[#F4F7F5] md:border-b-0 md:border-r md:last:border-r-0"
+            className="group flex min-h-20 items-center gap-4 border-b border-[#d7e0d7] py-4 transition hover:bg-[#F4F6EF] md:border-b-0 md:border-r md:px-5 md:last:border-r-0"
         >
             <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-[#21AA57]/10">
                 <Icon

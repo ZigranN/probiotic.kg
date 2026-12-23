@@ -57,6 +57,9 @@ export async function POST(req: NextRequest) {
         if (!body.success) {
             return privateJson({ success: false, error: 'Некорректные данные товара' }, { status: 400 });
         }
+        if (body.data.images.length > 4) {
+            return privateJson({ success: false, error: 'Допускается не более четырёх изображений' }, { status: 400 });
+        }
         const {
             slug,
             name,
@@ -98,6 +101,11 @@ export async function POST(req: NextRequest) {
                 form: form || null,
                 packInfo: packInfo || null,
                 description,
+                subtitle: body.data.subtitle ?? null,
+                composition: body.data.composition ?? null,
+                seoTitle: body.data.seoTitle ?? null,
+                seoDescription: body.data.seoDescription ?? null,
+                relatedSlugs: body.data.relatedSlugs ?? Prisma.DbNull,
                 oldPriceKgs: oldPriceKgs ?? null,
                 priceKgs,
                 inStock: inStock !== undefined ? inStock : true,

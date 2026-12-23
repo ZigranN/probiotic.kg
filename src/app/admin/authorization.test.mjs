@@ -74,7 +74,7 @@ test("администратор допускается к страницам", 
         if (!admin) continue;
         const calls = [];
         const page = loadPage(file, { ok: true, user: { id: "admin-1", role: "ADMIN" } }, calls);
-        await page({ children: "content" });
+        await page({ children: "content", searchParams: Promise.resolve({}) });
         assert.equal(calls.length > 0, file !== "layout.tsx");
     }
 });

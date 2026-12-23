@@ -27,6 +27,7 @@ export async function GET(
 
         const product = await prisma.product.findUnique({
             where: { id },
+            include: { saleVariants: { orderBy: { sortOrder: 'asc' } } },
         });
 
         if (!product) {
@@ -97,6 +98,8 @@ export async function PATCH(
                 ...(body.oldPriceKgs !== undefined && { oldPriceKgs: body.oldPriceKgs }),
                 ...(body.priceKgs !== undefined && { priceKgs: body.priceKgs }),
                 ...(body.inStock !== undefined && { inStock: body.inStock }),
+                ...(body.isActive !== undefined && { isActive: body.isActive }),
+                ...(body.isFeatured !== undefined && { isFeatured: body.isFeatured }),
                 ...(body.shortBenefits && { shortBenefits: body.shortBenefits }),
                 ...(body.forWhom !== undefined && { forWhom: body.forWhom ?? Prisma.DbNull }),
                 ...(body.keyNotes !== undefined && { keyNotes: body.keyNotes ?? Prisma.DbNull }),
@@ -152,14 +155,15 @@ export async function DELETE(
             );
         }
 
-        // Удаляем товар
-        await prisma.product.delete({
+        // Сохраняем товар и ссылки исторических заказов.
+        await prisma.product.update({
             where: { id },
+            data: { isActive: false },
         });
 
         return privateJson({
             success: true,
-            message: 'Товар удален',
+            message: 'Товар скрыт',
         });
     } catch {
         console.error('Ошибка удаления товара');

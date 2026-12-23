@@ -28,7 +28,9 @@ import {
     type Product,
 } from "@/lib/content";
 
-import { prisma } from "@/lib/prisma";
+import { readCommerceCatalog, readCommerceProduct, type CommerceVariant } from "@/lib/commerce/read";
+
+export const dynamic = "force-dynamic";
 
 // ==========================================
 // TYPES
@@ -39,6 +41,8 @@ type DbCommerceProduct = {
     priceKgs: number;
     oldPriceKgs: number | null;
     inStock: boolean;
+    available: boolean;
+    variants: CommerceVariant[];
 };
 
 // ==========================================
@@ -145,31 +149,6 @@ function getKnowledgeHub(
 // коммерческие данные.
 // ==========================================
 
-async function getDbCommerceProduct(
-    slug: string,
-): Promise<DbCommerceProduct | null> {
-    try {
-        return await prisma.product.findUnique({
-            where: {
-                slug,
-            },
-
-            select: {
-                id: true,
-                priceKgs: true,
-                oldPriceKgs: true,
-                inStock: true,
-            },
-        });
-    } catch (error) {
-        console.error(
-            `[product] Commerce data error: ${slug}`,
-            error,
-        );
-
-        return null;
-    }
-}
 
 // ==========================================
 // METADATA
@@ -185,8 +164,7 @@ export async function generateMetadata({
     const { slug } =
         await params;
 
-    const product =
-        getContentProduct(slug);
+    const product = getContentProduct(slug) ?? (await readCommerceProduct(slug).catch(() => null))?.content;
 
     if (!product) {
         return {
@@ -341,15 +319,12 @@ function ProductStructuredData({
     const productUrl =
         `${baseUrl}${canonicalPath}`;
 
+    const defaultVariant = commerce?.variants.find((variant) => variant.isDefault) ?? commerce?.variants[0];
     const price =
-        commerce?.priceKgs ??
+        defaultVariant?.priceKgs ?? commerce?.priceKgs ??
         product.priceKgs;
 
-    const inStock =
-        commerce
-            ? commerce.inStock
-            : product.availability ===
-            "in_stock";
+    const inStock = commerce?.available ?? false;
 
     const properties: Array<{
         "@type": "PropertyValue";
@@ -608,35 +583,20 @@ export default async function ProductPage({
     // VERIFIED SEO CONTENT
     // ======================================
 
-    const contentProduct =
-        getContentProduct(slug);
-
-    if (!contentProduct) {
-        notFound();
+    let commerce: Awaited<ReturnType<typeof readCommerceProduct>>;
+    try {
+        commerce = await readCommerceProduct(slug);
+    } catch {
+        return <main className="p-12">Каталог временно недоступен. Попробуйте позже.</main>;
     }
-
-    // ======================================
-    // COMMERCE DATA
-    // ======================================
-
-    const commerce =
-        await getDbCommerceProduct(
-            slug,
-        );
-
+    if (!commerce) notFound();
+    const contentProduct = commerce.content;
+    const requestVariants = commerce.variants;
+    const defaultVariant = requestVariants.find((variant) => variant.isDefault && variant.kind === "FIXED") ?? requestVariants.find((variant) => variant.kind === "FIXED");
     const price =
-        commerce?.priceKgs ??
-        contentProduct.priceKgs;
+        defaultVariant?.priceKgs ?? commerce.priceKgs;
 
-    /*
-     * Если товар существует в БД —
-     * наличие из БД имеет приоритет.
-     */
-    const inStock =
-        commerce
-            ? commerce.inStock
-            : contentProduct.availability ===
-            "in_stock";
+    const inStock = commerce.available;
 
     /*
      * oldPrice из БД используем только
@@ -644,7 +604,7 @@ export default async function ProductPage({
      */
     const oldPrice =
         commerce
-            ? commerce.oldPriceKgs ??
+            ? (defaultVariant ? undefined : commerce.oldPriceKgs) ??
             undefined
             : contentProduct.oldPriceKgs;
 
@@ -683,23 +643,9 @@ export default async function ProductPage({
             contentProduct,
         );
 
-    const relatedProducts =
-        (
-            contentProduct.relatedSlugs ??
-            []
-        )
-            .map((relatedSlug) =>
-                getContentProduct(
-                    relatedSlug,
-                ),
-            )
-            .filter(
-                (
-                    item,
-                ): item is Product =>
-                    Boolean(item),
-            )
-            .slice(0, 4);
+    const relatedProducts = (await readCommerceCatalog().catch(() => []))
+        .filter((item) => contentProduct.relatedSlugs?.includes(item.slug)).slice(0, 4)
+        .map((item) => ({ ...item.content, priceKgs: item.displayPrice }));
 
     const whatsappText =
         encodeURIComponent(
@@ -896,13 +842,14 @@ export default async function ProductPage({
                             {/* CART */}
 
                             <div className="mt-8">
-                                {commerce ? (
+                                {requestVariants.length > 0 ? (
                                     <AddToCartSection
+                                        variants={requestVariants}
                                         product={
                                             product
                                         }
                                     />
-                                ) : (
+                                ) : commerce.available ? (
                                     <div className="rounded-[2rem] border border-[#21AA57]/15 bg-[#F4F7F5] p-6">
                                         <p className="font-black text-[#29380E]">
                                             Заказать
@@ -933,7 +880,7 @@ export default async function ProductPage({
                                             Заказать
                                         </a>
                                     </div>
-                                )}
+                                ) : <p>Товар недоступен.</p>}
                             </div>
 
                             {/* DELIVERY */}

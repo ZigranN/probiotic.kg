@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { seller } from "@/config/seller";
-import { useCartStore } from "@/lib/store/cartStore";
+import { cartItemKey, useCartStore } from "@/lib/store/cartStore";
 
 export default function CartPage() {
     const cart = useCartStore((state) => state.items);
@@ -26,6 +26,10 @@ export default function CartPage() {
 
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
+    const [city, setCity] = useState("");
+    const [address, setAddress] = useState("");
+    const [delivery, setDelivery] = useState("pickup");
+    const [comment, setComment] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [acceptedTerms, setAcceptedTerms] = useState(false);
 
@@ -33,8 +37,8 @@ export default function CartPage() {
         const trimmedName = name.trim();
         const trimmedPhone = phone.trim();
 
-        if (!trimmedName || !trimmedPhone) {
-            alert("Введите имя и телефон");
+        if (!trimmedName || trimmedPhone.replace(/\D/g, "").length < 7 || !city.trim() || (delivery === "delivery" && !address.trim())) {
+            alert("Укажите имя, корректный телефон, город и адрес доставки при необходимости");
             return;
         }
 
@@ -51,57 +55,43 @@ export default function CartPage() {
         }
 
         setIsSubmitting(true);
-
         try {
-            const response = await fetch("/api/orders", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    name: trimmedName,
-                    phone: trimmedPhone,
-                    cart,
-                    totalPrice,
-                }),
+            const snapshot = JSON.stringify(cart);
+            const response = await fetch('/api/cart/validate', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: cart.map(({ slug, variantId, quantity }) => ({ slug, variantId, quantity })) }),
             });
-
             if (!response.ok) {
-                throw new Error(`Ошибка API: ${response.status}`);
-            }
-
-            const result = await response.json();
-
-            if (!result.success || !result.orderId) {
-                alert("Ошибка при сохранении заказа. Попробуйте еще раз.");
+                alert('Не удалось подтвердить наличие и цены. Проверьте корзину или попробуйте позже.');
                 return;
             }
-
-            let message = `*ЗАКАЗ №${String(result.orderId).slice(-4)}*\n`;
+            const result: { items: { slug: string; variantId?: string; sku?: string; name: string; quantity: number; price: number }[]; total: number } = await response.json();
+            if (JSON.stringify(useCartStore.getState().items) !== snapshot) {
+                alert('Корзина изменилась. Проверьте её и попробуйте снова.');
+                return;
+            }
+            const changed = result.items.some((item, index) => item.price !== cart[index].price);
+            if (changed && !window.confirm(`Цены изменились. Актуальная сумма: ${result.total} сом. Продолжить?`)) return;
+            let message = `*Заявка на заказ*\n`;
             message += `*Клиент:* ${trimmedName}\n`;
             message += `*Телефон:* ${trimmedPhone}\n\n`;
 
-            cart.forEach((item) => {
+            result.items.forEach((item) => {
                 const itemTotal = item.price * item.quantity;
 
-                message += `• ${item.name} — ${item.quantity} шт. × ${item.price} сом = ${itemTotal} сом\n`;
+                message += `• ${item.name}${item.sku ? ` (SKU: ${item.sku})` : ""} — ${item.quantity} шт. × ${item.price} сом = ${itemTotal} сом\n`;
             });
 
-            message += `\n*ИТОГО:* ${totalPrice} сом`;
-            message +=
-                "\n\nДоставка и способ оплаты согласовываются с менеджером.";
+            message += `\n*Ориентировочная стоимость товаров:* ${result.total} сом\nГород: ${city.trim()}\nСпособ получения: ${delivery === "delivery" ? `Доставка, ${address.trim()}` : "Самовывоз"}\nКомментарий: ${comment.trim() || "—"}`;
+            message += "\n\nНаличие, стоимость доставки и окончательная цена требуют подтверждения менеджера.";
 
             const whatsappUrl = `https://wa.me/${seller.whatsappPhone}?text=${encodeURIComponent(
                 message,
             )}`;
 
-            clearCart();
             window.location.href = whatsappUrl;
-        } catch (error) {
-            console.error("Ошибка оформления заказа:", error);
-            alert(
-                "Не удалось оформить заказ. Проверьте подключение к интернету и попробуйте еще раз.",
-            );
+        } catch {
+            alert('Каталог временно недоступен. Попробуйте позже.');
         } finally {
             setIsSubmitting(false);
         }
@@ -149,7 +139,7 @@ export default function CartPage() {
                         <AnimatePresence>
                             {cart.map((item) => (
                                 <motion.article
-                                    key={item.slug}
+                                    key={cartItemKey(item)}
                                     layout
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
@@ -181,7 +171,7 @@ export default function CartPage() {
                                             <button
                                                 type="button"
                                                 onClick={() =>
-                                                    updateQuantity(item.slug, -1)
+                                                    updateQuantity(cartItemKey(item), -1)
                                                 }
                                                 aria-label={`Уменьшить количество ${item.name}`}
                                                 className="p-2 transition-colors hover:text-[#21AA57]"
@@ -202,7 +192,7 @@ export default function CartPage() {
                                             <button
                                                 type="button"
                                                 onClick={() =>
-                                                    updateQuantity(item.slug, 1)
+                                                    updateQuantity(cartItemKey(item), 1)
                                                 }
                                                 aria-label={`Увеличить количество ${item.name}`}
                                                 className="p-2 transition-colors hover:text-[#21AA57]"
@@ -217,7 +207,7 @@ export default function CartPage() {
                                         <button
                                             type="button"
                                             onClick={() =>
-                                                removeFromCart(item.slug)
+                                                removeFromCart(cartItemKey(item))
                                             }
                                             aria-label={`Удалить ${item.name} из корзины`}
                                             className="p-2 text-gray-300 transition-colors hover:text-red-500"
@@ -263,7 +253,7 @@ export default function CartPage() {
                                 </div>
 
                                 <div className="flex justify-between border-t border-white/10 pt-4 text-xl font-black">
-                                    <span>К оплате</span>
+                                    <span>Ориентировочно</span>
                                     <span className="text-[#21AA57]">
                                         {totalPrice} сом
                                     </span>
@@ -316,6 +306,20 @@ export default function CartPage() {
                                     />
                                 </div>
 
+                                <label className="block text-sm">Город
+                                    <input value={city} onChange={(event) => setCity(event.target.value)} autoComplete="address-level2" className="mt-2 w-full rounded-2xl border border-white/10 bg-white/5 px-6 py-4" />
+                                </label>
+                                <label className="block text-sm">Способ получения
+                                    <select value={delivery} onChange={(event) => setDelivery(event.target.value)} className="mt-2 w-full rounded-2xl bg-[#29380E] px-6 py-4 border border-white/10">
+                                        <option value="pickup">Самовывоз</option><option value="delivery">Доставка</option>
+                                    </select>
+                                </label>
+                                {delivery === "delivery" && <label className="block text-sm">Адрес доставки
+                                    <input value={address} onChange={(event) => setAddress(event.target.value)} autoComplete="street-address" className="mt-2 w-full rounded-2xl border border-white/10 bg-white/5 px-6 py-4" />
+                                </label>}
+                                <label className="block text-sm">Комментарий (необязательно)
+                                    <textarea value={comment} onChange={(event) => setComment(event.target.value)} className="mt-2 w-full rounded-2xl border border-white/10 bg-white/5 px-6 py-4" />
+                                </label>
                                 <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
                                     <input
                                         type="checkbox"
@@ -352,15 +356,11 @@ export default function CartPage() {
                                     </span>
                                 </label>
 
+                                <p className="text-sm text-white/70">Заявка не сохраняется на сайте. Наличие, доставка и окончательная цена подтверждаются менеджером в WhatsApp.</p>
                                 <button
                                     type="button"
                                     onClick={handleCheckout}
-                                    disabled={
-                                        isSubmitting ||
-                                        !acceptedTerms ||
-                                        !name.trim() ||
-                                        !phone.trim()
-                                    }
+                                    disabled={!acceptedTerms || !name.trim() || !phone.trim() || !city.trim() || (delivery === "delivery" && !address.trim())}
                                     className="mt-6 flex w-full items-center justify-center gap-3 rounded-2xl bg-[#21AA57] py-5 text-lg font-black tracking-tighter text-white uppercase shadow-xl shadow-[#21AA57]/20 transition-all hover:bg-[#1d914a] disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     {isSubmitting

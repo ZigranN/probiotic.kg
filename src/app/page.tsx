@@ -24,57 +24,13 @@ import {
 } from "lucide-react";
 
 import { seller } from "@/config/seller";
-import { products } from "@/lib/content";
+import { readCommerceCatalog } from "@/lib/commerce/read";
 
 // ==========================================
 // PRODUCT HELPERS
 // ==========================================
 
-function getProduct(slug: string) {
-    return products.find(
-        (product) =>
-            product.slug === slug,
-    );
-}
-
-const maxilinLiquid =
-    getProduct("maxilin-liquid");
-
-const maxilinDry =
-    getProduct("maxilin-dry");
-
-const maxilinTrillion =
-    getProduct(
-        "maxilin-superprobiotic-50",
-    );
-
-const lArginine =
-    getProduct(
-        "l-arginine-sublingual-gel",
-    );
-
-const candles =
-    getProduct(
-        "maxilin-candles-classic",
-    );
-
-const vitgrass =
-    getProduct("vitgrass");
-
-const featuredProducts = [
-    maxilinLiquid,
-    maxilinDry,
-    maxilinTrillion,
-    lArginine,
-    candles,
-    vitgrass,
-].filter(
-    (
-        product,
-    ): product is NonNullable<
-        typeof product
-    > => Boolean(product),
-);
+export const dynamic = "force-dynamic";
 
 // ==========================================
 // SEO
@@ -206,7 +162,7 @@ const homeFaq = [
 // STRUCTURED DATA
 // ==========================================
 
-function HomeStructuredData() {
+function HomeStructuredData({ featuredProducts }: { featuredProducts: Awaited<ReturnType<typeof readCommerceCatalog>> }) {
     const baseUrl =
         seller.siteUrl.replace(
             /\/$/,
@@ -399,7 +355,8 @@ function HomeStructuredData() {
 // PAGE
 // ==========================================
 
-export default function HomePage() {
+export default async function HomePage() {
+    const featuredProducts = await readCommerceCatalog().catch(() => null);
     const whatsappText =
         encodeURIComponent(
             "Здравствуйте! Хочу узнать о Максилине и продукции EnergyMax.",
@@ -410,7 +367,7 @@ export default function HomePage() {
 
     return (
         <>
-            <HomeStructuredData />
+            <HomeStructuredData featuredProducts={featuredProducts ?? []} />
 
             <main className="overflow-hidden bg-[#F4F7F5]">
                 {/* ==================================
@@ -902,7 +859,8 @@ export default function HomePage() {
                         </div>
 
                         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                            {featuredProducts.map(
+                            {featuredProducts === null && <p>Каталог временно недоступен. Попробуйте позже.</p>}
+                            {featuredProducts?.map(
                                 (
                                     product,
                                 ) => {
@@ -967,7 +925,7 @@ export default function HomePage() {
 
                                                 <div className="mt-5 flex items-end justify-between gap-3">
                                                     <p className="text-2xl font-black text-[#21AA57]">
-                                                        {product.priceKgs.toLocaleString(
+                                                        от {product.displayPrice.toLocaleString(
                                                             "ru-RU",
                                                         )}{" "}
                                                         сом
@@ -978,6 +936,7 @@ export default function HomePage() {
                                                         aria-hidden="true"
                                                     />
                                                 </div>
+                                                <p className="mt-2 text-xs">{product.available ? "В наличии" : "Нет в наличии"}</p>
                                             </div>
                                         </Link>
                                     );

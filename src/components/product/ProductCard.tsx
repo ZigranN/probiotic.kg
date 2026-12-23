@@ -2,18 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingCart, ArrowRight, Zap } from "lucide-react";
-import { useCartStore } from "@/lib/store/cartStore";
+import { ArrowRight, Zap } from "lucide-react";
 import { firstProductImage, type CartProduct } from "./product-types";
 
-export default function ProductCard({ product }: { product: CartProduct & { description: string; oldPriceKgs: number | null } }) {
-    const addItem = useCartStore((state) => state.addItem);
+export default function ProductCard({ product }: { product: CartProduct & { description: string; oldPriceKgs: number | null; available: boolean } }) {
     const image = firstProductImage(product.images);
 
     return (
         <div className="bg-white p-4 rounded-[2.5rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 flex flex-col h-full group relative overflow-hidden">
             {/* Бэдж скидки или Хит */}
-            {product.oldPriceKgs && (
+            {product.available && (
                 <div className="absolute top-6 left-6 z-10 bg-green-500 text-white text-[10px] font-black px-3 py-1 rounded-full shadow-lg animate-pulse">
                     В НАЛИЧИИ
                 </div>
@@ -47,6 +45,7 @@ export default function ProductCard({ product }: { product: CartProduct & { desc
                 <p className="text-xs text-[#A8A496] line-clamp-2 mb-6 font-medium">
                     {product.description}
                 </p>
+                <p className="text-xs mb-3">{product.available ? "В наличии" : "Нет в наличии"}</p>
 
                 {/* Цена и Кнопка */}
                 <div className="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
@@ -57,7 +56,7 @@ export default function ProductCard({ product }: { product: CartProduct & { desc
                             </span>
                         )}
                         <span className="text-xl font-black text-[#21AA57]">
-                            {product.priceKgs} <span className="text-xs">сом</span>
+                            от {product.priceKgs} <span className="text-xs">сом</span>
                         </span>
                     </div>
 
@@ -68,19 +67,6 @@ export default function ProductCard({ product }: { product: CartProduct & { desc
                         >
                             <ArrowRight className="w-5 h-5" />
                         </Link>
-                        <button
-                            onClick={() => addItem({
-                                id: product.id,
-                                slug: product.slug,
-                                name: product.name,
-                                price: product.priceKgs,
-                                quantity: 1,
-                                image: image?.src || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Crect width='200' height='200' fill='%23f4f7f5'/%3E%3C/svg%3E"
-                            })}
-                            className="p-3 bg-[#21AA57] rounded-xl text-white shadow-lg shadow-[#21AA57]/20 hover:scale-105 active:scale-90 transition-all"
-                        >
-                            <ShoppingCart className="w-5 h-5" />
-                        </button>
                     </div>
                 </div>
             </div>

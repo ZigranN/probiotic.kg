@@ -101,6 +101,8 @@ export async function POST(req: NextRequest) {
                 oldPriceKgs: oldPriceKgs ?? null,
                 priceKgs,
                 inStock: inStock !== undefined ? inStock : true,
+                isActive: body.data.isActive ?? true,
+                isFeatured: body.data.isFeatured ?? false,
                 shortBenefits: shortBenefits,
                 forWhom: forWhom ?? Prisma.DbNull,
                 keyNotes: keyNotes ?? Prisma.DbNull,

@@ -8,7 +8,11 @@ interface CartItem {
     price: number;
     image: string;
     quantity: number;
+    variantId?: string;
+    sku?: string;
 }
+
+export const cartItemKey = (item: CartItem) => item.variantId ? `${item.slug}:${item.variantId}` : item.slug;
 
 interface CartState {
     items: CartItem[];
@@ -25,15 +29,15 @@ export const useCartStore = create<CartState>()(
         (set, get) => ({
             items: [],
             addItem: (item) => set((state) => {
-                const existing = state.items.find((i) => i.slug === item.slug);
+                const existing = state.items.find((i) => cartItemKey(i) === cartItemKey(item));
                 if (existing) {
-                    return { items: state.items.map((i) => i.slug === item.slug ? { ...i, quantity: i.quantity + 1 } : i) };
+                    return { items: state.items.map((i) => cartItemKey(i) === cartItemKey(item) ? { ...i, quantity: i.quantity + 1 } : i) };
                 }
                 return { items: [...state.items, { ...item, quantity: 1 }] };
             }),
-            removeItem: (slug) => set((state) => ({ items: state.items.filter((i) => i.slug !== slug) })),
+            removeItem: (slug) => set((state) => ({ items: state.items.filter((i) => cartItemKey(i) !== slug) })),
             updateQty: (slug, delta) => set((state) => ({
-                items: state.items.map((i) => i.slug === slug ? { ...i, quantity: Math.max(1, i.quantity + delta) } : i)
+                items: state.items.map((i) => cartItemKey(i) === slug ? { ...i, quantity: Math.max(1, i.quantity + delta) } : i)
             })),
             clearCart: () => set({ items: [] }),
             getTotalPrice: () => get().items.reduce((acc, i) => acc + i.price * i.quantity, 0),

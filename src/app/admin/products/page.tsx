@@ -2,9 +2,11 @@ import { getAuthorization } from "@/lib/auth/authorization";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { Plus, Edit, Trash2, Package } from "lucide-react";
+import { Plus, Edit, Package } from "lucide-react";
 
-export default async function AdminProductsPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
     const authorization = await getAuthorization();
 
     // Проверка доступа
@@ -16,7 +18,9 @@ export default async function AdminProductsPage() {
     }
 
     // Получаем все товары
+    const q = (await searchParams).q?.trim() ?? '';
     const products = await prisma.product.findMany({
+        where: q ? { OR: [{ name: { contains: q, mode: 'insensitive' } }, { saleVariants: { some: { sku: { contains: q, mode: 'insensitive' } } } }] } : undefined,
         orderBy: {
             createdAt: "desc",
         },
@@ -44,6 +48,7 @@ export default async function AdminProductsPage() {
                     </Link>
                 </div>
 
+                <form className="mb-6 flex gap-2"><input name="q" defaultValue={q} aria-label="Поиск по названию или SKU" placeholder="Название или SKU" className="rounded border p-2" /><button className="rounded bg-green-700 px-4 text-white">Найти</button></form>
                 {/* Список товаров */}
                 {products.length === 0 ? (
                     <div className="bg-white rounded-2xl p-12 text-center">
@@ -120,16 +125,16 @@ export default async function AdminProductsPage() {
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="text-[#29380E] font-medium">
-                                                    {product.priceKgs.toLocaleString("ru-RU")} ₸
+                                                    {product.priceKgs.toLocaleString("ru-RU")} сом
                                                 </div>
                                                 {product.oldPriceKgs && (
                                                     <div className="text-sm text-gray-500 line-through">
-                                                        {product.oldPriceKgs.toLocaleString("ru-RU")} ₸
+                                                        {product.oldPriceKgs.toLocaleString("ru-RU")} сом
                                                     </div>
                                                 )}
                                             </td>
                                             <td className="px-6 py-4">
-                                                {product.inStock ? (
+                                                {!product.isActive ? <span>Скрыт</span> : product.inStock ? (
                                                     <span className="inline-flex px-3 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">
                                                         В наличии
                                                     </span>
@@ -147,9 +152,6 @@ export default async function AdminProductsPage() {
                                                     >
                                                         <Edit className="w-4 h-4" />
                                                     </Link>
-                                                    <button className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition">
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
                                                 </div>
                                             </td>
                                         </tr>

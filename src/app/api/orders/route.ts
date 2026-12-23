@@ -67,7 +67,15 @@ function isValidCartItem(value: unknown): value is CartItemInput {
     );
 }
 
+function isCheckoutReleased(): boolean {
+    return false;
+}
+
 export const POST = withPrivateCache(async (request: NextRequest) => {
+    // Release gate: the variant-aware order writer and database acceptance are pending.
+    if (!isCheckoutReleased()) {
+        return NextResponse.json({ success: false, error: "Оформление заказов временно недоступно" }, { status: 503 });
+    }
     try {
         const authorization = await getAuthorization();
         if (!authorization.ok && authorization.status !== 401) {

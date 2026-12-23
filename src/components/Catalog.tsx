@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { readCommerceCatalog } from "@/lib/commerce/read";
 import { seller } from "@/config/seller";
 
 import ProductCard from "@/components/product/ProductCard";
@@ -27,36 +27,8 @@ import ProductCard from "@/components/product/ProductCard";
 
 async function getCatalogProducts() {
     try {
-        return await prisma.product.findMany({
-                where: {
-                    inStock: true,
-                },
-
-                /*
-                 * Запрашиваем только колонки,
-                 * которые уже существуют
-                 * в текущей production БД
-                 * и реально нужны ProductCard.
-                 */
-                select: {
-                    id: true,
-                    slug: true,
-                    name: true,
-                    description: true,
-
-                    oldPriceKgs: true,
-                    priceKgs: true,
-
-                    inStock: true,
-                    images: true,
-                },
-
-                orderBy: {
-                    createdAt: "asc",
-                },
-            });
-    } catch (error: unknown) {
-        console.error("Ошибка загрузки каталога:", error);
+        return await readCommerceCatalog();
+    } catch {
         return null;
     }
 }
@@ -118,14 +90,12 @@ export default async function Catalog() {
                             Продукция
                             <span className="text-[#21AA57]">
                                 {" "}
-                                в наличии
+                                EnergyMax
                             </span>
                         </h2>
 
                         <p className="mt-4 max-w-2xl text-sm leading-7 text-[#29380E]/55">
-                            Актуальная цена и наличие товаров
-                            загружаются из каталога
-                            probiotic.kg.
+                            Наличие и окончательная цена уточняются у менеджера.
                         </p>
                     </div>
 
@@ -134,7 +104,7 @@ export default async function Catalog() {
                             (product) => (
                                 <ProductCard
                                     key={product.id}
-                                    product={product}
+                                    product={{ ...product, priceKgs: product.displayPrice }}
                                 />
                             ),
                         )}

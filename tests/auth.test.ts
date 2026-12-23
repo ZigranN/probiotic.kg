@@ -250,17 +250,19 @@ describe("P0.2 authorization: handler contracts", () => {
         expect((await upload.POST(req)).status).toBe(400);
         noWrites();
     });
-    it("admin can create, update and delete products", async () => {
+    it("admin can create, update and deactivate products without deleting them", async () => {
         login("ADMIN");
         mocks.product.findUnique.mockResolvedValueOnce(null).mockResolvedValue({ id: "product-1" });
         mocks.product.create.mockResolvedValue({ id: "product-1" });
         mocks.product.update.mockResolvedValue({ id: "product-1" });
-        mocks.product.delete.mockResolvedValue({ id: "product-1" });
         const body = { slug: "item", name: "Item", category: "PROBIOTIC", description: "Description", priceKgs: 100, shortBenefits: ["Benefit"], images: [{ src: "/item.png", alt: "Item" }] };
         expect((await products.POST(request("/api/admin/products", "POST", body))).status).toBe(200);
         expect((await product.PATCH(request("/api/admin/products/product-1", "PATCH", { name: "Updated" }), productContext)).status).toBe(200);
         expect((await product.DELETE(request("/api/admin/products/product-1", "DELETE"), productContext)).status).toBe(200);
-        expect(mocks.product.create).toHaveBeenCalledOnce(); expect(mocks.product.update).toHaveBeenCalledOnce(); expect(mocks.product.delete).toHaveBeenCalledOnce();
+        expect(mocks.product.create).toHaveBeenCalledOnce();
+        expect(mocks.product.update).toHaveBeenCalledTimes(2);
+        expect(mocks.product.update).toHaveBeenLastCalledWith({ where: { id: "product-1" }, data: { isActive: false } });
+        expect(mocks.product.delete).not.toHaveBeenCalled();
     });
     it("admin can upload an image without writing to disk in tests", async () => {
         login("ADMIN");

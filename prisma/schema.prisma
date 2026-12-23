@@ -117,6 +117,52 @@ enum Category {
   ACTIVES
 }
 
+enum ProductAvailability {
+  IN_STOCK
+  OUT_OF_STOCK
+  PREORDER
+}
+
+enum VariantKind {
+  FIXED
+  CONFIGURABLE_BUNDLE
+}
+
+model Brand {
+  id          String    @id @default(uuid())
+  slug        String    @unique
+  name        String
+  description String?   @db.Text
+  logoUrl     String?
+  websiteUrl  String?
+  isActive    Boolean   @default(true)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@index([isActive, sortOrder])
+}
+
+model ProductCategory {
+  id          String            @id @default(uuid())
+  slug        String            @unique
+  name        String
+  description String?           @db.Text
+  imageUrl    String?
+  parentId    String?
+  parent      ProductCategory?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children    ProductCategory[] @relation("CategoryTree")
+  products    Product[]
+  isActive    Boolean           @default(true)
+  sortOrder   Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([parentId])
+  @@index([isActive, sortOrder])
+}
+
 model Product {
   id       String   @id @default(uuid())
   slug     String   @unique
@@ -195,14 +241,78 @@ model Product {
   // RELATIONS
   // ------------------------------------------
 
-  orderItems OrderItem[]
-  reviews    Review[]
+  orderItems        OrderItem[]
+  reviews           Review[]
+  brandId           String?
+  brand             Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  productCategoryId String?
+  productCategory   ProductCategory? @relation(fields: [productCategoryId], references: [id], onDelete: SetNull)
+  saleVariants      ProductVariant[]
+  productImages     ProductImage[]
+  isActive          Boolean          @default(true)
+  isFeatured        Boolean          @default(false)
+  sortOrder         Int              @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([category])
   @@index([inStock])
+  @@index([brandId])
+  @@index([productCategoryId])
+  @@index([isActive, sortOrder])
+  @@index([isFeatured])
+  @@unique([id, slug])
+}
+
+model ProductVariant {
+  id            String              @id @default(uuid())
+  productId     String
+  product       Product             @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sku           String              @unique
+  name          String
+  unitLabel     String
+  unitsPerPack  Int                 @default(1)
+  flavor        String?
+  packagingType String?
+  kind          VariantKind         @default(FIXED)
+  priceKgs      Int
+  oldPriceKgs   Int?
+  availability  ProductAvailability @default(OUT_OF_STOCK)
+  isActive      Boolean             @default(true)
+  isDefault     Boolean             @default(false)
+  sortOrder     Int                 @default(0)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  orderItems    OrderItem[]
+
+  @@unique([id, productId])
+  @@index([productId, isActive, sortOrder])
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int      @default(0)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId, sortOrder])
+}
+
+model DeliverySettings {
+  id                       String   @id @default(uuid())
+  countryCode              String   @unique
+  freeShippingThresholdKgs Int?
+  pickupAvailable          Boolean  @default(false)
+  freeShippingAvailable    Boolean  @default(false)
+  carrierUrl               String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
 }
 
 // ==========================================
@@ -309,8 +419,19 @@ model OrderItem {
   price    Float
   quantity Int
 
+  variantId             String?
+  variant               ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  // Custom deferred composite FKs enforce variant ownership; see P1.3A.2 SQL.
+  variantProductId      String?
+  skuSnapshot           String?
+  variantNameSnapshot   String?
+  unitLabelSnapshot     String?
+  unitsPerPackSnapshot  Int?
+  configurationSnapshot Json?
+
   @@index([orderId])
   @@index([productSlug])
+  @@index([variantId])
 }
 
 // ==========================================

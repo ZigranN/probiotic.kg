@@ -19,6 +19,8 @@ export const productSchema = z.object({
     oldPriceKgs: z.union([price, z.literal('').transform(() => null), z.null()]).optional(),
     priceKgs: price,
     inStock: z.boolean().optional(),
+    isActive: z.boolean().optional(),
+    isFeatured: z.boolean().optional(),
     shortBenefits: list,
     forWhom: list.nullable().optional(),
     keyNotes: list.nullable().optional(),

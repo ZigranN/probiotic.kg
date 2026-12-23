@@ -1,46 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Script from "next/script";
-
-interface CookiePreferences {
-    necessary: boolean;
-    analytics: boolean;
-    marketing: boolean;
-}
+import { analyticsConsent, useConsentSnapshot } from "@/lib/cookie-consent";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
-function hasAnalyticsConsent(): boolean {
-    try {
-        const savedConsent = localStorage.getItem("cookie-consent");
-
-        if (!savedConsent) {
-            return false;
-        }
-
-        const preferences = JSON.parse(
-            savedConsent,
-        ) as Partial<CookiePreferences>;
-
-        return preferences.analytics === true;
-    } catch (error) {
-        console.error("Не удалось прочитать настройки cookie:", error);
-
-        return false;
-    }
-}
-
 export function Analytics() {
-    const [analyticsAllowed, setAnalyticsAllowed] = useState(false);
-    const [consentChecked, setConsentChecked] = useState(false);
+    const analyticsAllowed = analyticsConsent(useConsentSnapshot());
 
-    useEffect(() => {
-        setAnalyticsAllowed(hasAnalyticsConsent());
-        setConsentChecked(true);
-    }, []);
-
-    if (!GA_ID || !consentChecked || !analyticsAllowed) {
+    if (!GA_ID || !analyticsAllowed) {
         return null;
     }
 

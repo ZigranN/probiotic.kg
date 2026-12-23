@@ -25,10 +25,9 @@ import ProductCard from "@/components/product/ProductCard";
 // новой схемы и главная падает в runtime.
 // ==========================================
 
-export default async function Catalog() {
+async function getCatalogProducts() {
     try {
-        const productsFromDb =
-            await prisma.product.findMany({
+        return await prisma.product.findMany({
                 where: {
                     inStock: true,
                 },
@@ -56,6 +55,31 @@ export default async function Catalog() {
                     createdAt: "asc",
                 },
             });
+    } catch (error: unknown) {
+        console.error("Ошибка загрузки каталога:", error);
+        return null;
+    }
+}
+
+export default async function Catalog() {
+    const productsFromDb = await getCatalogProducts();
+    if (productsFromDb === null) {
+        return (
+            <section id="catalog" className="bg-[#F4F7F5] py-20">
+                <div className="container mx-auto px-6">
+                    <div className="mx-auto max-w-3xl rounded-[2rem] border border-red-100 bg-white p-8 text-center shadow-sm">
+                        <h2 className="text-2xl font-black text-[#29380E]">Каталог временно недоступен</h2>
+                        <p className="mt-3 text-sm leading-7 text-[#29380E]/60">
+                            Информационные материалы сайта доступны. Наличие и цену товаров можно уточнить у менеджера.
+                        </p>
+                        <a href={`https://wa.me/${seller.whatsappPhone}`} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex rounded-xl bg-[#21AA57] px-6 py-3 text-sm font-black text-white">
+                            Написать в WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </section>
+        );
+    }
 
         if (productsFromDb.length === 0) {
             return (
@@ -118,44 +142,4 @@ export default async function Catalog() {
                 </div>
             </section>
         );
-    } catch (error: unknown) {
-        /*
-         * Ошибка каталога не должна ронять
-         * всю главную страницу.
-         */
-        console.error(
-            "Ошибка загрузки каталога:",
-            error,
-        );
-
-        return (
-            <section
-                id="catalog"
-                className="bg-[#F4F7F5] py-20"
-            >
-                <div className="container mx-auto px-6">
-                    <div className="mx-auto max-w-3xl rounded-[2rem] border border-red-100 bg-white p-8 text-center shadow-sm">
-                        <h2 className="text-2xl font-black text-[#29380E]">
-                            Каталог временно недоступен
-                        </h2>
-
-                        <p className="mt-3 text-sm leading-7 text-[#29380E]/60">
-                            Информационные материалы сайта
-                            доступны. Наличие и цену товаров
-                            можно уточнить у менеджера.
-                        </p>
-
-                        <a
-                            href={`https://wa.me/${seller.whatsappPhone}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-6 inline-flex rounded-xl bg-[#21AA57] px-6 py-3 text-sm font-black text-white"
-                        >
-                            Написать в WhatsApp
-                        </a>
-                    </div>
-                </div>
-            </section>
-        );
-    }
 }

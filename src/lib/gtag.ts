@@ -2,13 +2,13 @@ export const GA_ID = process.env.NEXT_PUBLIC_GA_ID!;
 
 declare global {
     interface Window {
-        gtag: (...args: any[]) => void;
+        gtag: (...args: unknown[]) => void;
     }
 }
 
 export const trackEvent = (
     eventName: string,
-    params?: Record<string, any>
+    params?: Record<string, unknown>
 ) => {
     if (typeof window === "undefined") return;
 

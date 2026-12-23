@@ -4,10 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ShoppingCart, ArrowRight, Zap } from "lucide-react";
 import { useCartStore } from "@/lib/store/cartStore";
+import { firstProductImage, type CartProduct } from "./product-types";
 
-export default function ProductCard({ product }: { product: any }) {
+export default function ProductCard({ product }: { product: CartProduct & { description: string; oldPriceKgs: number | null } }) {
     const addItem = useCartStore((state) => state.addItem);
-    const images = Array.isArray(product.images) ? product.images : [];
+    const image = firstProductImage(product.images);
 
     return (
         <div className="bg-white p-4 rounded-[2.5rem] shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 flex flex-col h-full group relative overflow-hidden">
@@ -20,10 +21,10 @@ export default function ProductCard({ product }: { product: any }) {
 
             {/* Изображение */}
             <div className="relative h-64 w-full mb-4 rounded-[2rem] bg-[#F4F7F5] overflow-hidden flex items-center justify-center p-6">
-                {images[0]?.src ? (
+                {image?.src ? (
                     <Image
-                        src={images[0].src}
-                        alt={images[0].alt || product.name}
+                        src={image.src}
+                        alt={image.alt || product.name}
                         fill
                         className="object-contain transition-transform duration-700 group-hover:scale-110"
                     />
@@ -74,7 +75,7 @@ export default function ProductCard({ product }: { product: any }) {
                                 name: product.name,
                                 price: product.priceKgs,
                                 quantity: 1,
-                                image: images[0]?.src || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Crect width='200' height='200' fill='%23f4f7f5'/%3E%3C/svg%3E"
+                                image: image?.src || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Crect width='200' height='200' fill='%23f4f7f5'/%3E%3C/svg%3E"
                             })}
                             className="p-3 bg-[#21AA57] rounded-xl text-white shadow-lg shadow-[#21AA57]/20 hover:scale-105 active:scale-90 transition-all"
                         >

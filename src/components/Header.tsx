@@ -13,6 +13,7 @@ export default function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [openGroup, setOpenGroup] = useState<string | null>(null);
     const menuButton = useRef<HTMLButtonElement>(null);
+    const mobileMenu = useRef<HTMLDivElement>(null);
     const { data: session } = useSession();
     const totalItems = useCartStore((state) => state.getTotalItems());
     const whatsappUrl = `https://wa.me/${seller.whatsappPhone}?text=${encodeURIComponent("Здравствуйте! Хочу узнать подробнее о продукции.")}`;
@@ -28,6 +29,25 @@ export default function Header() {
         }
         document.addEventListener("keydown", handleEscape);
         return () => document.removeEventListener("keydown", handleEscape);
+    }, [isMenuOpen]);
+
+    useEffect(() => {
+        if (!isMenuOpen) return;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        mobileMenu.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+        const closeOnHistory = () => setIsMenuOpen(false);
+        const desktop = window.matchMedia("(min-width: 1280px)");
+        const closeOnDesktop = (event: MediaQueryListEvent) => {
+            if (event.matches) setIsMenuOpen(false);
+        };
+        window.addEventListener("popstate", closeOnHistory);
+        desktop.addEventListener("change", closeOnDesktop);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener("popstate", closeOnHistory);
+            desktop.removeEventListener("change", closeOnDesktop);
+        };
     }, [isMenuOpen]);
 
     const closeMenu = () => {
@@ -66,8 +86,9 @@ export default function Header() {
                         {isMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
                     </button>
                 </div>
-                <div id="mobile-menu" hidden={!isMenuOpen} className="absolute left-0 top-full max-h-[calc(100dvh-70px)] w-full overflow-y-auto border-t border-gray-100 bg-white px-4 pb-24 shadow-xl xl:hidden">
+                <div ref={mobileMenu} id="mobile-menu" hidden={!isMenuOpen} className="absolute left-0 top-full max-h-[calc(100dvh-70px)] w-full overflow-y-auto border-t border-gray-100 bg-white px-4 pb-24 shadow-xl xl:hidden">
                     <nav aria-label="Мобильная навигация" className="container mx-auto py-4">
+                        <Link href="/" onClick={closeMenu} className="block rounded-lg px-3 py-3 font-bold text-[#29380E]">Главная</Link>
                         {headerNavigation.map((item) => "href" in item ? (
                             <Link key={item.label} href={item.href} onClick={closeMenu} className="block rounded-lg px-3 py-3 font-bold text-[#29380E]">{item.label}</Link>
                         ) : (

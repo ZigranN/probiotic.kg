@@ -34,8 +34,8 @@ export default function LoginPage() {
                 router.push("/dashboard");
                 router.refresh();
             }
-        } catch (err: any) {
-            setError(err.message || "Произошла ошибка");
+        } catch (err: unknown) {
+            setError((err instanceof Error && err.message) || "Произошла ошибка");
         } finally {
             setIsLoading(false);
         }

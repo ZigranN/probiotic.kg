@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import Link from 'next/link';
 
 export default function Error({
   error,
@@ -45,13 +46,13 @@ export default function Error({
             Попробовать снова
           </button>
 
-          <a
+          <Link
             href="/"
             className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-[#F4F7F5] text-[#29380E] rounded-full font-medium hover:bg-gray-200 transition"
           >
             <Home className="w-5 h-5" />
             На главную
-          </a>
+          </Link>
         </div>
 
         <p className="text-xs text-gray-500 mt-6">

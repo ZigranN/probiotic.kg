@@ -3,6 +3,7 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import nextConfig from "../next.config.mjs";
 import { KYRGYZSTAN_REGISTRATION_URL, RUSSIA_SHOP_URL } from "@/config/partners";
+import { footerNavigation, headerNavigation } from "@/config/navigation";
 
 const mocks = vi.hoisted(() => ({
     authorization: vi.fn(),
@@ -38,6 +39,15 @@ beforeEach(() => {
 });
 
 describe("P0.3 navigation", () => {
+    it("exposes the shared partnership destinations in header and footer", () => {
+        const header = headerNavigation.flatMap((item) => "links" in item ? item.links : [item]);
+        const footer = footerNavigation.flatMap((group) => group.links);
+        for (const href of ["/product", "/about", "/mentorship", "/business#marketing-plan", "/business#packages", "/business#registration"]) {
+            expect(header.map((link) => link.href)).toContain(href);
+            expect(footer.map((link) => link.href)).toContain(href);
+        }
+        expect(footer.map((link) => link.href)).toContain("/cart");
+    });
     it("ROUTE-01 redirects marketing to business", async () => {
         expect(await redirects()).toContainEqual({ source: "/marketing", destination: "/business", permanent: false });
     });

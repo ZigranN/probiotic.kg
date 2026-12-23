@@ -899,7 +899,7 @@ export default async function ProductPage({
                                 {commerce ? (
                                     <AddToCartSection
                                         product={
-                                            product as never
+                                            product
                                         }
                                     />
                                 ) : (

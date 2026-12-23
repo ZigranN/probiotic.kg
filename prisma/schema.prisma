@@ -298,7 +298,7 @@ model OrderItem {
   id      String @id @default(cuid())
   orderId String
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
   productSlug String
 

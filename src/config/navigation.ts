@@ -22,8 +22,11 @@ const products = [
 ] as const satisfies readonly NavigationLink[];
 
 const partnership = [
-    { label: "Партнёрство EnergyMax", href: "/business" },
+    { label: "Бизнес с EnergyMax", href: "/business" },
+    { label: "Маркетинг-план", href: "/business#marketing-plan" },
+    { label: "Партнёрские пакеты", href: "/business#packages" },
     { label: "Наставничество", href: "/mentorship" },
+    { label: "Стать партнёром", href: "/business#registration" },
 ] as const satisfies readonly NavigationLink[];
 
 const information = [
@@ -51,11 +54,12 @@ export const footerNavigation: readonly NavigationGroup[] = [
         { label: "Каталог", href: "/product" },
         { label: "Корзина", href: "/cart" },
         { label: "Доставка и оплата", href: "/delivery" },
+        { label: "FAQ", href: "/faq" },
     ] },
-    { label: "Продукция", links: products },
-    { label: "Партнёрство", links: partnership },
+    { label: "Продукция", links: [...products, { label: "Документы", href: "/docs" }] },
+    { label: "Партнёрство", links: [{ label: "Обо мне", href: "/about" }, ...partnership] },
     { label: "Информация", links: [
-        { label: "Обо мне", href: "/about" },
         ...information,
+        { label: "Контакты", href: "#footer" },
     ] },
 ];

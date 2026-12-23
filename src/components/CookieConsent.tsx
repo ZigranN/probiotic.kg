@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Cookie, X } from "lucide-react";
+import { CONSENT_SERVER_SNAPSHOT, isValidConsent, notifyConsentChanged, useConsentSnapshot } from "@/lib/cookie-consent";
 
 const COOKIE_CONSENT_KEY = "cookie-consent";
 
@@ -18,53 +19,21 @@ const defaultPreferences: CookiePreferences = {
     marketing: false,
 };
 
-function readSavedPreferences(): CookiePreferences | null {
-    try {
-        const savedConsent = localStorage.getItem(COOKIE_CONSENT_KEY);
-
-        if (!savedConsent) {
-            return null;
-        }
-
-        const parsedConsent = JSON.parse(savedConsent) as Partial<CookiePreferences>;
-
-        return {
-            necessary: true,
-            analytics: parsedConsent.analytics === true,
-            marketing: false,
-        };
-    } catch (error) {
-        console.error("Не удалось прочитать настройки cookie:", error);
-
-        localStorage.removeItem(COOKIE_CONSENT_KEY);
-
-        return null;
-    }
-}
-
 function savePreferences(preferences: CookiePreferences) {
     localStorage.setItem(
         COOKIE_CONSENT_KEY,
         JSON.stringify(preferences),
     );
+    notifyConsentChanged();
 }
 
 export function CookieConsent() {
-    const [showBanner, setShowBanner] = useState(false);
+    const savedConsent = useConsentSnapshot();
+    const [dismissed, setDismissed] = useState(false);
     const [showSettings, setShowSettings] = useState(false);
     const [preferences, setPreferences] =
         useState<CookiePreferences>(defaultPreferences);
 
-    useEffect(() => {
-        const savedPreferences = readSavedPreferences();
-
-        if (!savedPreferences) {
-            setShowBanner(true);
-            return;
-        }
-
-        setPreferences(savedPreferences);
-    }, []);
 
     const acceptAll = () => {
         const nextPreferences: CookiePreferences = {
@@ -75,7 +44,7 @@ export function CookieConsent() {
 
         savePreferences(nextPreferences);
         setPreferences(nextPreferences);
-        setShowBanner(false);
+        setDismissed(true);
         setShowSettings(false);
 
         window.location.reload();
@@ -90,7 +59,7 @@ export function CookieConsent() {
 
         savePreferences(nextPreferences);
         setPreferences(nextPreferences);
-        setShowBanner(false);
+        setDismissed(true);
         setShowSettings(false);
     };
 
@@ -102,7 +71,7 @@ export function CookieConsent() {
         };
 
         savePreferences(nextPreferences);
-        setShowBanner(false);
+        setDismissed(true);
         setShowSettings(false);
 
         if (nextPreferences.analytics) {
@@ -110,7 +79,7 @@ export function CookieConsent() {
         }
     };
 
-    if (!showBanner) {
+    if (dismissed || savedConsent === CONSENT_SERVER_SNAPSHOT || isValidConsent(savedConsent)) {
         return null;
     }
 

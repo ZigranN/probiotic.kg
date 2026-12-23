@@ -198,7 +198,7 @@ export default function BusinessPage() {
                 HERO
             ================================== */}
 
-            <section className="relative overflow-hidden bg-[#29380E] py-20 text-white md:py-28">
+            <section id="marketing-plan" className="relative scroll-mt-24 overflow-hidden bg-[#29380E] py-20 text-white md:py-28">
                 <div
                     aria-hidden="true"
                     className="absolute inset-0"
@@ -374,7 +374,7 @@ export default function BusinessPage() {
                 MARKETING PLAN INTRO
             ================================== */}
 
-            <section className="py-20">
+            <section id="packages" className="scroll-mt-24 py-20">
                 <div className="container mx-auto px-4 md:px-6">
                     <div className="mx-auto mb-12 max-w-4xl text-center">
                         <p className="mb-3 text-xs font-black tracking-[0.2em] text-[#21AA57] uppercase">
@@ -537,7 +537,7 @@ export default function BusinessPage() {
                 HOW TO START
             ================================== */}
 
-            <section className="border-y border-gray-100 bg-white py-20">
+            <section id="registration" className="scroll-mt-24 border-y border-gray-100 bg-white py-20">
                 <div className="container mx-auto px-4 md:px-6">
                     <div className="mx-auto mb-12 max-w-3xl text-center">
                         <p className="mb-3 text-xs font-black tracking-[0.2em] text-[#21AA57] uppercase">

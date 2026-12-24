@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
 
 import { seller } from "@/config/seller";
-import { products } from "@/lib/content";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 // ==========================================
 // SITEMAP CONFIG
@@ -43,6 +45,11 @@ const corePages: SitemapPage[] = [
         path: "/",
         changeFrequency: "weekly",
         priority: 1,
+    },
+    {
+        path: "/product",
+        changeFrequency: "weekly",
+        priority: 0.9,
     },
 
     // ======================================
@@ -227,7 +234,7 @@ const blogSlugs = [
 // BUILD SITEMAP
 // ==========================================
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const baseUrl =
         seller.siteUrl.replace(/\/$/, "");
 
@@ -251,6 +258,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // PRODUCT PAGES
     // --------------------------------------
 
+    const products = await prisma.product.findMany({
+        where: { isActive: true },
+        select: { slug: true, updatedAt: true },
+    });
     const productUrls: MetadataRoute.Sitemap =
         products
             .filter(
@@ -268,6 +279,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
                 return {
                     url:
                         `${baseUrl}/product/${product.slug}`,
+
+                    lastModified: product.updatedAt,
 
                     changeFrequency:
                         "weekly" as const,

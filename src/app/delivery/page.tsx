@@ -12,6 +12,7 @@ import {
 
 import { seller } from "@/config/seller";
 import { siteConfig } from "@/data/site";
+import { deliverySummary } from "@/lib/delivery-seo";
 
 export const metadata: Metadata = {
     title: "Доставка и оплата | probiotic.kg",
@@ -127,10 +128,8 @@ export default function DeliveryPage() {
                                 </h3>
 
                                 <p className="leading-relaxed text-gray-600">
-                                    Срок и стоимость доставки зависят от адреса,
-                                    времени и состава заказа. Менеджер сообщит
-                                    условия до окончательного подтверждения
-                                    заказа.
+                                    Возможность, срок и стоимость доставки
+                                    подтверждает менеджер.
                                 </p>
                             </div>
 
@@ -140,21 +139,18 @@ export default function DeliveryPage() {
                                 </h3>
 
                                 <p className="leading-relaxed text-gray-600">
-                                    Способ отправки, срок и стоимость
-                                    согласовываются индивидуально с покупателем.
+                                    Возможность, способ, срок и стоимость доставки
+                                    подтверждает менеджер.
                                 </p>
                             </div>
 
                             <div>
                                 <h3 className="mb-2 font-semibold text-[#29380E]">
-                                    Бесплатная доставка
+                                    Уточнение условий доставки
                                 </h3>
 
                                 <p className="leading-relaxed text-gray-600">
-                                    Возможность бесплатной доставки при заказе
-                                    от {siteConfig.freeDeliveryFromKgs} сом
-                                    подтверждается менеджером с учетом адреса и
-                                    способа получения.
+                                    {deliverySummary}
                                 </p>
                             </div>
 

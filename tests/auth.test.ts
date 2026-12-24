@@ -7,14 +7,13 @@ const mocks = vi.hoisted(() => ({
     order: { findMany: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     product: { findMany: vi.fn(), findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     email: vi.fn(),
-    mkdir: vi.fn(),
-    writeFile: vi.fn(),
+    blobPut: vi.fn(),
 }));
 
 vi.mock("@/lib/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/prisma", () => ({ prisma: { user: mocks.user, order: mocks.order, product: mocks.product } }));
 vi.mock("@/lib/email", () => ({ sendOrderConfirmation: mocks.email }));
-vi.mock("fs/promises", () => ({ mkdir: mocks.mkdir, writeFile: mocks.writeFile }));
+vi.mock("@vercel/blob", () => ({ put: mocks.blobPut }));
 
 import * as orders from "@/app/api/orders/route";
 import * as order from "@/app/api/orders/[id]/route";
@@ -39,13 +38,14 @@ function login(role: "USER" | "ADMIN", id = "user-1", sessionRole = role) {
 }
 
 function noWrites() {
-    for (const fn of [mocks.order.create, mocks.order.update, mocks.order.delete, mocks.product.create, mocks.product.update, mocks.product.delete, mocks.mkdir, mocks.writeFile]) {
+    for (const fn of [mocks.order.create, mocks.order.update, mocks.order.delete, mocks.product.create, mocks.product.update, mocks.product.delete, mocks.blobPut, mocks.email]) {
         expect(fn).not.toHaveBeenCalled();
     }
 }
 
 beforeEach(() => {
     vi.resetAllMocks();
+    mocks.blobPut.mockResolvedValue({ url: "https://example.com/test-image.png" });
     mocks.auth.mockResolvedValue(null);
     mocks.user.findUnique.mockResolvedValue(null);
     mocks.order.findMany.mockResolvedValue([]);
@@ -170,13 +170,11 @@ describe("P0.2 authorization: handler contracts", () => {
         expect((await orders.GET(request("/api/orders"))).status).toBe(401);
         expect((await products.GET(request("/api/admin/products"))).status).toBe(401); noWrites();
     });
-    it.each([[false, null], [true, "user-1"]] as const)("checkout uses server identity (signed in: %s)", async (signedIn, userId) => {
+    it.each([false, true])("disabled checkout does not write (signed in: %s)", async (signedIn) => {
         if (signedIn) login("USER");
-        mocks.product.findMany.mockResolvedValue([{ slug: "item", name: "Item", priceKgs: 100, inStock: true }]);
-        mocks.order.create.mockResolvedValue({ id: "order-1", totalPrice: 200, items: [] });
         const body = { name: "Test User", phone: "+996555123456", email: "test@example.com", userId: "victim", cart: [{ slug: "item", quantity: 2, price: 1 }] };
-        expect((await orders.POST(request("/api/orders", "POST", body))).status).toBe(201);
-        expect(mocks.order.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ userId, totalPrice: 200 }) }));
+        expect((await orders.POST(request("/api/orders", "POST", body))).status).toBe(503);
+        noWrites();
     });
     it("AUTH-09 invalid status is rejected without a write", async () => {
         login("ADMIN");
@@ -188,24 +186,20 @@ describe("P0.2 authorization: handler contracts", () => {
         expect((await order.PATCH(request("/api/orders/order-1", "PATCH", { status: "PROCESSING", role: "ADMIN" }), context)).status).toBe(403);
         noWrites();
     });
-    it("AUTH-12 guest checkout creates an unowned order", async () => {
-        mocks.product.findMany.mockResolvedValue([{ slug: "item", name: "Item", priceKgs: 100, inStock: true }]);
-        mocks.order.create.mockResolvedValue({ id: "order-1", totalPrice: 100, items: [] });
+    it("AUTH-12 disabled guest checkout cannot create an order", async () => {
         const body = { name: "Test User", phone: "+996555123456", cart: [{ slug: "item", quantity: 1 }] };
-        expect((await orders.POST(request("/api/orders", "POST", body))).status).toBe(201);
-        expect(mocks.order.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ userId: null }) }));
+        expect((await orders.POST(request("/api/orders", "POST", body))).status).toBe(503);
+        noWrites();
     });
-    it("AUTH-13 checkout uses database price rather than client price", async () => {
-        mocks.product.findMany.mockResolvedValue([{ slug: "item", name: "Item", priceKgs: 100, inStock: true }]);
-        mocks.order.create.mockResolvedValue({ id: "order-1", totalPrice: 200, items: [] });
+    it("AUTH-13 disabled checkout cannot accept a client price", async () => {
         const body = { name: "Test User", phone: "+996555123456", cart: [{ slug: "item", quantity: 2, price: 1 }] };
-        expect((await orders.POST(request("/api/orders", "POST", body))).status).toBe(201);
-        expect(mocks.order.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ totalPrice: 200, items: { create: [expect.objectContaining({ price: 100, quantity: 2 })] } }) }));
+        expect((await orders.POST(request("/api/orders", "POST", body))).status).toBe(503);
+        noWrites();
     });
-    it.each([[false, 100], [true, 0]])("AUTH-14 checkout rejects unavailable or zero-priced products (stock: %s, price: %s)", async (inStock, priceKgs) => {
+    it.each([[false, 100], [true, 0]])("AUTH-14 disabled checkout cannot order unavailable or zero-priced products (stock: %s, price: %s)", async (inStock, priceKgs) => {
         mocks.product.findMany.mockResolvedValue([{ slug: "item", name: "Item", priceKgs, inStock }]);
         const body = { name: "Test User", phone: "+996555123456", cart: [{ slug: "item", quantity: 1 }] };
-        expect((await orders.POST(request("/api/orders", "POST", body))).status).toBe(409);
+        expect((await orders.POST(request("/api/orders", "POST", body))).status).toBe(503);
         noWrites();
     });
     it("AUTH-15 user cannot create a product", async () => {
@@ -266,10 +260,18 @@ describe("P0.2 authorization: handler contracts", () => {
     });
     it("admin can upload an image without writing to disk in tests", async () => {
         login("ADMIN");
-        const data = new FormData();
-        data.set("file", new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], { type: "image/png" }), "image.png");
-        const req = new NextRequest(`${origin}/api/upload`, { method: "POST", headers: { origin }, body: data });
-        expect((await upload.POST(req)).status).toBe(200);
-        expect(mocks.writeFile).toHaveBeenCalledOnce();
+        vi.stubEnv("BLOB_READ_WRITE_TOKEN", "test-token");
+        try {
+            const data = new FormData();
+            data.set("file", new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])], { type: "image/png" }), "image.png");
+            const req = new NextRequest(`${origin}/api/upload`, { method: "POST", headers: { origin }, body: data });
+            const response = await upload.POST(req);
+            expect(response.status).toBe(200);
+            expect(await response.json()).toEqual(expect.objectContaining({ url: "https://example.com/test-image.png" }));
+            expect(mocks.blobPut).toHaveBeenCalledOnce();
+            expect(mocks.blobPut).toHaveBeenCalledWith(expect.stringMatching(/^products\/.+\.png$/), expect.any(Buffer), { access: "public", contentType: "image/png", token: "test-token" });
+        } finally {
+            vi.unstubAllEnvs();
+        }
     });
 });

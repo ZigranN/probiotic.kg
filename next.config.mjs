@@ -18,11 +18,6 @@ const nextConfig = {
                 destination: "/product",
                 permanent: false,
             },
-            ...["tmin", "tmin-gvozdika", "gvozdika", "myata"].map((flavor) => ({
-                source: `/product/l-arginine-${flavor}`,
-                destination: "/product/l-arginine-sublingual-gel",
-                permanent: false,
-            })),
             {
                 source:
                     "/product/maxilin-superprobiotic-50",

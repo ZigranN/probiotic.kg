@@ -7,12 +7,14 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Plus, X, Save } from "lucide-react";
 import ImageUploader from "@/components/admin/ImageUploader";
+import CategorySelect from "@/app/admin/category-select";
 
 export default function NewProductPage() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState("");
+    const [productCategoryId, setProductCategoryId] = useState<string | null>(null);
 
     const [formData, setFormData] = useState({
         slug: "",
@@ -51,6 +53,7 @@ export default function NewProductPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     ...formData,
+                    productCategoryId,
                     shortBenefits: shortBenefits.filter((b) => b.trim()),
                     forWhom: forWhom.filter((w) => w.trim()).length > 0 ? forWhom.filter((w) => w.trim()) : null,
                     keyNotes: keyNotes.filter((k) => k.trim()).length > 0 ? keyNotes.filter((k) => k.trim()) : null,
@@ -107,6 +110,7 @@ export default function NewProductPage() {
                     <h1 className="text-3xl font-bold text-[#29380E]">Добавить товар</h1>
                 </div>
 
+                <CategorySelect value={productCategoryId} onChange={setProductCategoryId} />
                 {error && (
                     <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-6">
                         {error}

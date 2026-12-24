@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 import "./globals.css";
 
@@ -14,6 +15,7 @@ import AiChatWidget from "@/components/AiChatWidget";
 
 import { seller } from "@/config/seller";
 import { siteConfig } from "@/data/site";
+import { deliverySummary } from "@/lib/delivery-seo";
 
 import "@/lib/env";
 
@@ -366,15 +368,7 @@ function SiteStructuredData() {
                 // SHIPPING POLICY
                 // ------------------------------
                 //
-                // Подтверждаем только то,
-                // что точно известно:
-                //
-                // Кыргызстан → 0 KGS.
-                //
-                // Казахстан и СНГ здесь
-                // специально не размечаем,
-                // поскольку стоимость и сроки
-                // уточняются при оформлении.
+                // Стоимость и сроки согласовываются с менеджером.
                 // ------------------------------
 
                 hasShippingService: {
@@ -388,7 +382,7 @@ function SiteStructuredData() {
                         "Доставка по Кыргызстану",
 
                     description:
-                        "Доставка заказов по Кыргызской Республике предоставляется в подарок.",
+                        deliverySummary,
 
                     shippingConditions: {
                         "@type":
@@ -402,16 +396,6 @@ function SiteStructuredData() {
                                 "KG",
                         },
 
-                        shippingRate: {
-                            "@type":
-                                "MonetaryAmount",
-
-                            value:
-                                0,
-
-                            currency:
-                                "KGS",
-                        },
                     },
                 },
 
@@ -521,6 +505,9 @@ export default function RootLayout({
         {/* APPLICATION */}
 
         <Providers>
+            <div className="bg-[#123D32] px-4 py-2 text-center text-sm text-white">
+                {deliverySummary}{" "}<Link href="/delivery" className="underline">Условия доставки</Link>
+            </div>
             <Header />
 
             {children}

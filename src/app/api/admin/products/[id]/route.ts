@@ -84,6 +84,9 @@ export async function PATCH(
             );
         }
 
+        if (body.productCategoryId && body.productCategoryId !== existingProduct.productCategoryId && !await prisma.productCategory.findFirst({ where: { id: body.productCategoryId, isActive: true }, select: { id: true } })) {
+            return privateJson({ success: false, error: 'Категория недоступна' }, { status: 400 });
+        }
         if (body.images && body.images.length > Math.max(4, Array.isArray(existingProduct.images) ? existingProduct.images.length : 0)) {
             return privateJson({ success: false, error: 'Нельзя увеличить галерею сверх допустимого размера' }, { status: 400 });
         }
@@ -95,6 +98,7 @@ export async function PATCH(
                 ...(body.slug && { slug: body.slug }),
                 ...(body.name && { name: body.name }),
                 ...(body.category && { category: body.category }),
+                ...(body.productCategoryId !== undefined && { productCategoryId: body.productCategoryId }),
                 ...(body.heroTag !== undefined && { heroTag: body.heroTag || null }),
                 ...(body.form !== undefined && { form: body.form || null }),
                 ...(body.packInfo !== undefined && { packInfo: body.packInfo || null }),

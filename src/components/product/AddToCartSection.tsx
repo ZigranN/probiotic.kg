@@ -8,7 +8,7 @@ import { firstProductImage, type CartProduct } from "./product-types";
 
 export default function AddToCartSection({ product, variants }: { product: CartProduct & { inStock: boolean }; variants: CommerceVariant[] }) {
     const addItem = useCartStore((s) => s.addItem);
-    const [selectedId, setSelectedId] = useState(variants.find((v) => v.isDefault && v.kind === "FIXED")?.id ?? variants.find((v) => v.kind === "FIXED")?.id ?? "");
+    const [selectedId, setSelectedId] = useState(variants.find((v) => v.isDefault && v.kind === "FIXED" && v.availability === "IN_STOCK" && v.priceKgs > 0)?.id ?? variants.find((v) => v.kind === "FIXED" && v.availability === "IN_STOCK" && v.priceKgs > 0)?.id ?? variants.find((v) => v.isDefault && v.kind === "FIXED")?.id ?? variants.find((v) => v.kind === "FIXED")?.id ?? "");
     const selected = variants.find((v) => v.id === selectedId);
 
     const handleAdd = () => {
@@ -33,9 +33,12 @@ export default function AddToCartSection({ product, variants }: { product: CartP
 
     return (
         <div>
+        <p className="mb-4 text-3xl font-black text-[#21AA57]" aria-live="polite">
+            {selected && selected.priceKgs > 0 ? `${selected.priceKgs.toLocaleString("ru-RU")} сом` : "Цена уточняется"}
+        </p>
         {variants.length > 0 ? <label className="block mb-4">Вариант
             <select className="mt-2 block min-h-12 w-full rounded-xl border border-[#d7e0d7] bg-white p-3 text-[#202B27]" value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
-                {variants.map((variant) => <option key={variant.id} value={variant.id}>{variant.name} — {variant.priceKgs.toLocaleString("ru-RU")} сом — {variant.availability === "IN_STOCK" ? "в наличии" : variant.availability === "PREORDER" ? "под заказ" : "нет в наличии"}</option>)}
+                {variants.map((variant) => <option key={variant.id} value={variant.id}>{variant.name} — {variant.priceKgs > 0 ? `${variant.priceKgs.toLocaleString("ru-RU")} сом` : "цена уточняется"} — {!product.inStock || variant.availability === "OUT_OF_STOCK" ? "нет в наличии" : variant.availability === "PREORDER" ? "под заказ" : "в наличии"}</option>)}
             </select>
         </label> : <p className="mb-4">Варианты и наличие уточняются.</p>}
         {selected?.kind === "CONFIGURABLE_BUNDLE" && <p className="mb-4">Выбор состава набора пока недоступен.</p>}

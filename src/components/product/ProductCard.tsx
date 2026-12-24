@@ -9,7 +9,7 @@ export default function ProductCard({ product }: { product: CartProduct & { desc
     const image = firstProductImage(product.images);
 
     return (
-        <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#d7e0d7] bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+        <div className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-[#d7e0d7] bg-white p-3 sm:p-4">
             {/* Бэдж скидки или Хит */}
             {product.available && (
                 <div className="absolute left-6 top-6 z-10 rounded-full bg-[#123D32] px-3 py-1 text-[10px] font-bold text-white">
@@ -18,12 +18,13 @@ export default function ProductCard({ product }: { product: CartProduct & { desc
             )}
 
             {/* Изображение */}
-            <div className="relative mb-4 flex h-64 w-full items-center justify-center overflow-hidden rounded-xl bg-[#F4F6EF] p-6">
+            <div className="relative mb-4 flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-[#F8F7F2] p-4">
                 {image?.src ? (
                     <Image
                         src={image.src}
                         alt={image.alt || product.name}
                         fill
+                        sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
                         className="object-contain transition-transform duration-300 group-hover:scale-105"
                     />
                 ) : (
@@ -33,7 +34,7 @@ export default function ProductCard({ product }: { product: CartProduct & { desc
 
             {/* Текст */}
             <div className="flex flex-col flex-grow px-2">
-                <h3 className="mb-2 text-xl font-bold leading-tight text-[#202B27]">
+                <h3 className="mb-2 text-base font-semibold leading-tight text-[#202B27] sm:text-lg">
                     {product.name}
                 </h3>
 
@@ -43,15 +44,15 @@ export default function ProductCard({ product }: { product: CartProduct & { desc
                 <p className="mb-3 text-xs font-medium text-[#53665b]">{product.available ? "В наличии" : "Нет в наличии"}</p>
 
                 {/* Цена и Кнопка */}
-                <div className="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-gray-50 pt-4">
                     <div>
-                        {product.oldPriceKgs && (
+                        {product.priceKgs > 0 && product.oldPriceKgs != null && product.oldPriceKgs > product.priceKgs && (
                             <span className="block text-[10px] text-[#A8A496] line-through decoration-[#D4AF37]">
                                 {product.oldPriceKgs} сом
                             </span>
                         )}
-                        <span className="text-xl font-bold text-[#123D32]">
-                            от {product.priceKgs} <span className="text-xs">сом</span>
+                        <span className="text-base font-bold text-[#123D32] sm:text-xl">
+                            {product.priceKgs > 0 ? <>от {product.priceKgs.toLocaleString("ru-RU")} <span className="text-xs">сом</span></> : "Цена уточняется"}
                         </span>
                     </div>
 

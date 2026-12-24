@@ -14,7 +14,7 @@ export type CommerceVariant = {
 
 const select = {
     id: true, slug: true, name: true, description: true, images: true,
-    category: true, heroTag: true, packInfo: true, subtitle: true, composition: true,
+    category: true, productCategory: { select: { id: true, name: true, isActive: true } }, heroTag: true, packInfo: true, subtitle: true, composition: true,
     shortBenefits: true, howToUse: true, cautions: true, seoTitle: true, seoDescription: true, relatedSlugs: true,
     priceKgs: true, oldPriceKgs: true, inStock: true, isActive: true,
     saleVariants: {
@@ -42,6 +42,8 @@ function present(row: Row) {
         description: row.description, shortBenefits: [], images, variants: [], availability: "check", priceKgs: row.priceKgs,
     };
     const variants = row.saleVariants.filter((variant) => variant.isActive && variant.kind === "FIXED");
+    const pricedVariants = variants.filter((variant) => variant.priceKgs > 0);
+    const availableVariants = pricedVariants.filter((variant) => variant.availability === "IN_STOCK");
     const strings = (value: unknown, fallback: string[] | undefined) => Array.isArray(value)
         ? value.filter((item): item is string => typeof item === "string") : fallback;
     const merged = { ...content, name: row.name, description: row.description,
@@ -53,8 +55,11 @@ function present(row: Row) {
         images: Array.isArray(row.images) ? images : content.images };
     return { ...row, name: row.name, description: row.description,
         images: merged.images, content: merged,
-        variants, displayPrice: variants.length ? Math.min(...variants.map((variant) => variant.priceKgs)) : row.priceKgs,
-        available: row.inStock && (row.saleVariants.length === 0 || variants.some((variant) => variant.availability === "IN_STOCK")),
+        oldPriceKgs: row.saleVariants.length ? null : row.oldPriceKgs,
+        variants, displayPrice: (availableVariants.length ? availableVariants : pricedVariants).length
+            ? Math.min(...(availableVariants.length ? availableVariants : pricedVariants).map((variant) => variant.priceKgs))
+            : row.saleVariants.length ? 0 : row.priceKgs,
+        available: row.inStock && (row.saleVariants.length === 0 ? row.priceKgs > 0 : availableVariants.length > 0),
     };
 }
 

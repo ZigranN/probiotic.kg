@@ -26,6 +26,7 @@ import { seller } from "@/config/seller";
 import { type Product } from "@/lib/content";
 
 import { readCommerceCatalog, readCommerceProduct, type CommerceVariant } from "@/lib/commerce/read";
+import { deliverySummary, productOffer } from "@/lib/delivery-seo";
 
 export const dynamic = "force-dynamic";
 
@@ -308,12 +309,7 @@ function ProductStructuredData({
     const productUrl =
         `${baseUrl}${canonicalPath}`;
 
-    const defaultVariant = commerce?.variants.find((variant) => variant.isDefault) ?? commerce?.variants[0];
-    const price =
-        defaultVariant?.priceKgs ?? commerce?.priceKgs ??
-        product.priceKgs;
-
-    const inStock = commerce?.available ?? false;
+    const offer = commerce && commerce.priceKgs > 0 ? productOffer(commerce, productUrl, seller.currencyCode) : undefined;
 
     const properties: Array<{
         "@type": "PropertyValue";
@@ -388,8 +384,6 @@ function ProductStructuredData({
         description:
         product.description,
 
-        sku:
-        product.slug,
 
         image:
             product.images.map(
@@ -421,41 +415,7 @@ function ProductStructuredData({
         additionalProperty:
         properties,
 
-        offers: {
-            "@type":
-                "Offer",
-
-            url:
-            productUrl,
-
-            price:
-                String(price),
-
-            priceCurrency:
-            seller.currencyCode,
-
-            availability:
-                inStock
-                    ? "https://schema.org/InStock"
-                    : "https://schema.org/OutOfStock",
-
-            itemCondition:
-                "https://schema.org/NewCondition",
-
-            seller: {
-                "@type":
-                    "Organization",
-
-                "@id":
-                    `${baseUrl}/#organization`,
-
-                name:
-                seller.legalName,
-
-                url:
-                baseUrl,
-            },
-        },
+        ...(offer ? { offers: { ...offer, seller: { "@type": "Organization", "@id": `${baseUrl}/#organization`, name: seller.legalName, url: baseUrl } } } : {}),
     };
 
     const hub =
@@ -581,9 +541,9 @@ export default async function ProductPage({
     if (!commerce) notFound();
     const contentProduct = commerce.content;
     const requestVariants = commerce.variants;
-    const defaultVariant = requestVariants.find((variant) => variant.isDefault && variant.kind === "FIXED") ?? requestVariants.find((variant) => variant.kind === "FIXED");
+    const defaultVariant = requestVariants.find((variant) => variant.isDefault && variant.availability === "IN_STOCK" && variant.priceKgs > 0) ?? requestVariants.find((variant) => variant.availability === "IN_STOCK" && variant.priceKgs > 0) ?? requestVariants.find((variant) => variant.isDefault) ?? requestVariants[0];
     const price =
-        defaultVariant?.priceKgs ?? commerce.priceKgs;
+        defaultVariant?.priceKgs ?? (commerce.saleVariants.length ? 0 : commerce.priceKgs);
 
     const inStock = commerce.available;
 
@@ -619,7 +579,7 @@ export default async function ProductPage({
         oldPriceKgs:
         oldPrice,
 
-        inStock,
+        inStock: commerce.inStock,
 
         availability:
             inStock
@@ -651,7 +611,7 @@ export default async function ProductPage({
                     contentProduct
                 }
                 commerce={
-                    commerce
+                    { ...commerce, priceKgs: price, variants: defaultVariant ? [defaultVariant] : [], inStock: inStock && (!defaultVariant || (defaultVariant.availability === "IN_STOCK" && defaultVariant.priceKgs > 0)) }
                 }
             />
 
@@ -755,18 +715,18 @@ export default async function ProductPage({
                             {/* PRICE */}
 
                             <div className="mt-7 flex flex-wrap items-end gap-4">
-                                <div>
+                                {requestVariants.length === 0 && <div>
                                     <p className="text-[10px] font-black tracking-[0.18em] text-gray-400 uppercase">
                                         Цена
                                     </p>
 
                                     <p className="mt-1 text-3xl font-black text-[#21AA57]">
-                                        {price.toLocaleString(
+                                        {price > 0 ? <>{price.toLocaleString(
                                             "ru-RU",
                                         )}{" "}
-                                        сом
+                                        сом</> : "Цена уточняется"}
                                     </p>
-                                </div>
+                                </div>}
 
                                 {oldPrice &&
                                     oldPrice >
@@ -787,7 +747,7 @@ export default async function ProductPage({
                                     }`}
                                 >
                                     {inStock
-                                        ? "В наличии"
+                                        ? (requestVariants.length > 0 ? "Есть варианты в наличии" : "В наличии")
                                         : "Уточнить наличие"}
                                 </span>
                             </div>
@@ -885,26 +845,11 @@ export default async function ProductPage({
 
                                     <div>
                                         <h2 className="mb-1 text-sm font-bold text-[#29380E]">
-                                            Доставка
-                                            — в
-                                            подарок
+                                            Доставка по Кыргызстану
                                         </h2>
 
                                         <p className="text-sm leading-relaxed text-gray-500">
-                                            Доставка
-                                            по
-                                            Кыргызстану
-                                            предоставляется
-                                            в подарок.
-                                            Возможность
-                                            отправки
-                                            в Казахстан
-                                            и другие
-                                            страны
-                                            СНГ
-                                            уточняется
-                                            при
-                                            оформлении.
+                                            {deliverySummary}
                                         </p>
 
                                         <Link
@@ -1106,10 +1051,10 @@ export default async function ProductPage({
                                                     )}
 
                                                     <p className="mt-5 font-black text-[#21AA57]">
-                                                        {related.priceKgs.toLocaleString(
+                                                        {related.priceKgs > 0 ? <>от {related.priceKgs.toLocaleString(
                                                             "ru-RU",
                                                         )}{" "}
-                                                        сом
+                                                        сом</> : "Цена уточняется"}
                                                     </p>
 
                                                     <span className="mt-4 inline-flex items-center gap-2 text-xs font-black text-[#29380E]">

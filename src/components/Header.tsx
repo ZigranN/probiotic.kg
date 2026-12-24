@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronDown, Grid2X2, Home, Menu, MessageCircle, ShoppingCart, User, X } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { headerNavigation, partnerLink } from "@/config/navigation";
@@ -14,6 +15,8 @@ export default function Header() {
     const [openGroup, setOpenGroup] = useState<string | null>(null);
     const menuButton = useRef<HTMLButtonElement>(null);
     const mobileMenu = useRef<HTMLDivElement>(null);
+    const pathname = usePathname();
+    const [previousPathname, setPreviousPathname] = useState(pathname);
     const { data: session } = useSession();
     const totalItems = useCartStore((state) => state.getTotalItems());
     const whatsappUrl = `https://wa.me/${seller.whatsappPhone}?text=${encodeURIComponent("Здравствуйте! Хочу узнать подробнее о продукции.")}`;
@@ -36,10 +39,10 @@ export default function Header() {
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         mobileMenu.current?.querySelector<HTMLAnchorElement>("a")?.focus();
-        const closeOnHistory = () => setIsMenuOpen(false);
+        const closeOnHistory = () => { setIsMenuOpen(false); setOpenGroup(null); };
         const desktop = window.matchMedia("(min-width: 1280px)");
         const closeOnDesktop = (event: MediaQueryListEvent) => {
-            if (event.matches) setIsMenuOpen(false);
+            if (event.matches) { setIsMenuOpen(false); setOpenGroup(null); }
         };
         window.addEventListener("popstate", closeOnHistory);
         desktop.addEventListener("change", closeOnDesktop);
@@ -50,6 +53,12 @@ export default function Header() {
         };
     }, [isMenuOpen]);
 
+    if (pathname !== previousPathname) {
+        setPreviousPathname(pathname);
+        setIsMenuOpen(false);
+        setOpenGroup(null);
+    }
+
     const closeMenu = () => {
         setIsMenuOpen(false);
         setOpenGroup(null);
@@ -57,7 +66,7 @@ export default function Header() {
 
     return (
         <>
-            <header className="sticky top-0 z-50 border-b border-[#d7e0d7] bg-white shadow-sm">
+            <header className={`sticky top-0 ${isMenuOpen ? "z-[80]" : "z-50"} border-b border-[#d7e0d7] bg-white shadow-sm`}>
                 <div className="container mx-auto flex min-h-[70px] items-center justify-between gap-3 px-4 md:px-6">
                     <Link href="/" aria-label="probiotic.kg — главная" onClick={closeMenu} className="shrink-0">
                         <Image src="/images/logo-main.webp" alt="probiotic.kg — Максилин и продукция EnergyMax" width={130} height={36} priority className="h-auto w-[115px]" />
@@ -84,19 +93,23 @@ export default function Header() {
                         <Link href="/cart" aria-label={`Корзина, товаров: ${totalItems}`} className="relative rounded-full p-2 text-[#29380E]"><ShoppingCart className="h-5 w-5" aria-hidden="true" />{totalItems > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-[#D4AF37] px-1 text-[10px] text-white">{totalItems}</span>}</Link>
                         <Link href={session ? "/dashboard" : "/auth/login"} aria-label={session ? "Кабинет" : "Войти"} className="rounded-full p-2 text-[#29380E]"><User className="h-5 w-5" aria-hidden="true" /></Link>
                     </div>
-                    <button ref={menuButton} type="button" aria-label={isMenuOpen ? "Закрыть меню" : "Открыть меню"} aria-expanded={isMenuOpen} aria-controls="mobile-menu" onClick={() => setIsMenuOpen(!isMenuOpen)} className="rounded-xl bg-[#F4F7F5] p-3 text-[#29380E] xl:hidden">
+                    <button ref={menuButton} type="button" aria-label={isMenuOpen ? "Закрыть меню" : "Открыть меню"} aria-expanded={isMenuOpen} aria-controls="mobile-menu" onClick={() => { if (isMenuOpen) closeMenu(); else setIsMenuOpen(true); }} className="rounded-xl bg-[#F4F7F5] p-3 text-[#29380E] xl:hidden">
                         {isMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
                     </button>
                 </div>
-                <div ref={mobileMenu} id="mobile-menu" hidden={!isMenuOpen} className="absolute left-0 top-full max-h-[calc(100dvh-70px)] w-full overflow-y-auto border-t border-gray-100 bg-white px-4 pb-24 shadow-xl xl:hidden">
+                <div ref={mobileMenu} id="mobile-menu" hidden={!isMenuOpen} className="absolute left-0 top-full max-h-[calc(100dvh-132px-env(safe-area-inset-bottom))] w-full overflow-y-auto overscroll-contain border-t border-gray-100 bg-white px-4 pb-4 shadow-xl md:max-h-[calc(100dvh-70px-env(safe-area-inset-bottom))] xl:hidden">
                     <nav aria-label="Мобильная навигация" className="container mx-auto py-4">
                         <Link href="/" onClick={closeMenu} className="block rounded-lg px-3 py-3 font-bold text-[#29380E]">Главная</Link>
-                        {headerNavigation.map((item) => "href" in item ? (
+                        {headerNavigation.map((item, index) => "href" in item ? (
                             <Link key={item.label} href={item.href} onClick={closeMenu} className="block rounded-lg px-3 py-3 font-bold text-[#29380E]">{item.label}</Link>
                         ) : (
                             <div key={item.label} className="border-t border-gray-100 py-2">
-                                <p className="px-3 py-2 font-bold text-[#29380E]">{item.label}</p>
-                                {item.links.map((link) => <Link key={link.href} href={link.href} onClick={closeMenu} className="block px-5 py-2 text-sm text-[#29380E]/80">{link.label}</Link>)}
+                                <button type="button" aria-expanded={openGroup === item.label} aria-controls={`mobile-group-${index}`} onClick={() => setOpenGroup(openGroup === item.label ? null : item.label)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-bold text-[#29380E]">
+                                    {item.label}<ChevronDown className={`h-4 w-4 transition-transform ${openGroup === item.label ? "rotate-180" : ""}`} aria-hidden="true" />
+                                </button>
+                                <div id={`mobile-group-${index}`} hidden={openGroup !== item.label}>
+                                    {item.links.map((link) => <Link key={link.href} href={link.href} onClick={closeMenu} className="block px-5 py-2 text-sm text-[#29380E]/80">{link.label}</Link>)}
+                                </div>
                             </div>
                         ))}
                         <div className="mt-3 grid gap-2 border-t border-gray-100 pt-4">

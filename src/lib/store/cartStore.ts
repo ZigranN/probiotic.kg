@@ -19,6 +19,7 @@ interface CartState {
     addItem: (item: CartItem) => void;
     removeItem: (slug: string) => void;
     updateQty: (slug: string, delta: number) => void;
+    refreshImages: (items: { slug: string; variantId?: string; image: string | null }[]) => void;
     clearCart: () => void;
     getTotalPrice: () => number;
     getTotalItems: () => number;
@@ -38,6 +39,12 @@ export const useCartStore = create<CartState>()(
             removeItem: (slug) => set((state) => ({ items: state.items.filter((i) => cartItemKey(i) !== slug) })),
             updateQty: (slug, delta) => set((state) => ({
                 items: state.items.map((i) => cartItemKey(i) === slug ? { ...i, quantity: Math.max(1, i.quantity + delta) } : i)
+            })),
+            refreshImages: (items) => set((state) => ({
+                items: state.items.map((item) => {
+                    const match = items.find((updated) => updated.slug === item.slug && updated.variantId === item.variantId);
+                    return match ? { ...item, image: match.image ?? '' } : item;
+                }),
             })),
             clearCart: () => set({ items: [] }),
             getTotalPrice: () => get().items.reduce((acc, i) => acc + i.price * i.quantity, 0),

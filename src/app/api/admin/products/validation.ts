@@ -12,6 +12,7 @@ export const productSchema = z.object({
     slug: text.max(200).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     name: text.max(500),
     category: z.enum(['PROBIOTIC', 'CANDLES', 'ACTIVES']),
+    productCategoryId: z.string().trim().min(1).max(200).nullable().optional(),
     heroTag: optionalText,
     form: optionalText,
     packInfo: optionalText,

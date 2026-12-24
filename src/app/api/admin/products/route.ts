@@ -60,6 +60,9 @@ export async function POST(req: NextRequest) {
         if (body.data.images.length > 4) {
             return privateJson({ success: false, error: 'Допускается не более четырёх изображений' }, { status: 400 });
         }
+        if (body.data.productCategoryId && !await prisma.productCategory.findFirst({ where: { id: body.data.productCategoryId, isActive: true }, select: { id: true } })) {
+            return privateJson({ success: false, error: 'Категория недоступна' }, { status: 400 });
+        }
         const {
             slug,
             name,
@@ -97,6 +100,7 @@ export async function POST(req: NextRequest) {
                 slug,
                 name,
                 category,
+                productCategoryId: body.data.productCategoryId ?? null,
                 heroTag: heroTag || null,
                 form: form || null,
                 packInfo: packInfo || null,

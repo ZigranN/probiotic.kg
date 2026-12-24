@@ -7,7 +7,6 @@ import Link from "next/link";
 import {
     ArrowRight,
     BookOpen,
-    CheckCircle2,
     Dna,
     FileCheck2,
     Globe2,
@@ -20,11 +19,13 @@ import {
     ShieldCheck,
     ShoppingBag,
     Sparkles,
-    Truck,
 } from "lucide-react";
 
 import { seller } from "@/config/seller";
 import { readCommerceCatalog } from "@/lib/commerce/read";
+import { deliverySummary } from "@/lib/delivery-seo";
+import ProductCard from "@/components/product/ProductCard";
+import HomeProductFilter from "@/components/HomeProductFilter";
 
 // ==========================================
 // PRODUCT HELPERS
@@ -67,13 +68,17 @@ export const metadata: Metadata = {
 
         images: [
             {
-                url:
-                    "/images/maxilinAlmata.jpeg",
+                url: new URL("/images/logo-main.webp", seller.siteUrl).toString(),
 
                 alt:
                     "Максилин и продукция EnergyMax в Кыргызстане",
             },
         ],
+    },
+
+    twitter: {
+        card: "summary_large_image",
+        images: [new URL("/images/logo-main.webp", seller.siteUrl).toString()],
     },
 
     robots: {
@@ -154,7 +159,7 @@ const homeFaq = [
             "Есть ли доставка по Кыргызстану и СНГ?",
 
         answer:
-            "По Кыргызстану доставка предоставляется в подарок. Возможность отправки в Казахстан и другие страны СНГ уточняется для конкретной страны и города получателя.",
+            deliverySummary,
     },
 ] as const;
 
@@ -369,12 +374,12 @@ export default async function HomePage() {
         <>
             <HomeStructuredData featuredProducts={featuredProducts ?? []} />
 
-            <main className="overflow-hidden bg-[#F4F7F5]">
+            <main className="flex flex-col overflow-hidden bg-[#F8F7F2]">
                 {/* ==================================
                     HERO
                 ================================== */}
 
-                <section className="overflow-hidden bg-[#123D32] text-white">
+                <section className="order-[-4] overflow-hidden bg-[#F8F7F2] text-[#23332B]">
                     <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-12 md:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-16 lg:py-24">
                         {/* TEXT */}
 
@@ -385,23 +390,17 @@ export default async function HomePage() {
                                     aria-hidden="true"
                                 />
 
-                                <span className="text-[10px] font-black tracking-[0.2em] text-white/65 uppercase">
+                                <span className="text-xs font-semibold tracking-wide text-[#486a56]">
                                     EnergyMax ·
                                     Кыргызстан
                                 </span>
                             </div>
 
                             <h1 className="max-w-3xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-                                Максилин
-                                <span className="text-[#d9e7d8]">
-                                    {" "}
-                                    и EnergyMax
-                                </span>
-                                <br />
-                                в Кыргызстане
+                                Здоровье начинается изнутри
                             </h1>
 
-                            <p className="mt-6 max-w-xl text-base leading-7 text-white/80 md:text-lg">
+                            <p className="mt-6 max-w-xl text-base leading-7 text-[#40564a] md:text-lg">
                                 Жидкий
                                 кисломолочный
                                 Максилин,
@@ -410,14 +409,14 @@ export default async function HomePage() {
                                 Максилин
                                 Триллион,
                                 L-Аргинин{" "}
-                                <strong className="text-white">
+                                <strong>
                                     L-Arginine
                                 </strong>{" "}
                                 и другие товары
                                 EnergyMax.
                             </p>
 
-                            <p className="mt-4 max-w-xl text-sm leading-7 text-white/70">
+                            <p className="mt-4 max-w-xl text-sm leading-7 text-[#40564a]">
                                 Здесь можно
                                 сравнить формы,
                                 узнать о штамме
@@ -433,10 +432,9 @@ export default async function HomePage() {
                             <div className="mt-8 flex flex-wrap gap-3">
                                 <Link
                                     href="/product"
-                                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#123D32] transition-colors hover:bg-[#e6eee4]"
+                                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#124536] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#205b49]"
                                 >
-                                    Смотреть
-                                    каталог
+                                    Перейти в каталог
 
                                     <ShoppingBag
                                         className="h-4 w-4"
@@ -446,7 +444,7 @@ export default async function HomePage() {
 
                                 <Link
                                     href="/maxilin"
-                                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/50 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+                                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#64836A] px-6 py-3 text-sm font-bold text-[#124536] transition hover:bg-white"
                                 >
                                     О продукции
                                 </Link>
@@ -456,7 +454,7 @@ export default async function HomePage() {
                                     }
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex min-h-12 items-center gap-2 px-2 py-3 text-sm font-bold text-white/85 hover:text-white"
+                                    className="inline-flex min-h-12 items-center gap-2 px-2 py-3 text-sm font-bold text-[#124536]"
                                 >
                                     <MessageCircle
                                         className="h-4 w-4"
@@ -467,12 +465,12 @@ export default async function HomePage() {
                                 </a>
                             </div>
 
-                            <div className="mt-4 flex flex-wrap gap-5 text-sm font-bold text-white/75">
-                                <Link href="/about" className="hover:text-white">Обо мне</Link>
-                                <Link href="/mentorship" className="hover:text-white">Наставничество</Link>
+                            <div className="mt-4 flex flex-wrap gap-5 text-sm font-bold text-[#40564a]">
+                                <Link href="/about">Обо мне</Link>
+                                <Link href="/mentorship">Наставничество</Link>
                             </div>
 
-                            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-xs font-bold text-white/70">
+                            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-xs font-bold text-[#40564a]">
                                 <span>
                                     Максилин
                                 </span>
@@ -499,34 +497,15 @@ export default async function HomePage() {
                         {/* VISUAL */}
 
                         <div className="relative mx-auto w-full max-w-md lg:max-w-xl">
-                            <div className="relative grid grid-cols-4 gap-2 lg:grid-cols-2 lg:gap-3">
-                                <HeroProduct
-                                    href="/product/maxilin-liquid"
-                                    src="/images/maxilinAlmata.jpeg"
-                                    alt="Жидкий Максилин — кисломолочный пробиотик"
-                                    label="Жидкий"
-                                />
-
-                                <HeroProduct
-                                    href="/product/maxilin-dry"
-                                    src="/images/suhoiMaxilin.jpeg"
-                                    alt="Сухой Максилин 20 саше"
-                                    label="Сухой"
-                                />
-
-                                <HeroProduct
-                                    href="/maxilin/superprobiotic"
-                                    src="/images/superprobiotic.jpeg"
-                                    alt="Максилин Триллион SuperProbiotic 50 саше"
-                                    label="Триллион"
-                                />
-
-                                <HeroProduct
-                                    href="/l-arginine"
-                                    src="/images/larginine.webp"
-                                    alt="L-Аргинин L-Arginine EnergyMax"
-                                    label="L-Arginine"
-                                />
+                            <div className="relative grid grid-cols-4 items-end gap-2 rounded-3xl bg-[#EEECE3] p-3 lg:gap-4 lg:p-6">
+                                {featuredProducts?.slice(0, 4).map((product) => (
+                                    <HeroProduct
+                                        key={product.id}
+                                        href={`/product/${product.slug}`}
+                                        image={product.images[0]}
+                                        label={product.name}
+                                    />
+                                ))}
                             </div>
                         </div>
                     </div>
@@ -536,7 +515,7 @@ export default async function HomePage() {
                     QUICK ENTITY LINKS
                 ================================== */}
 
-                <section aria-label="Разделы продукции" className="border-b border-[#d7e0d7] bg-white">
+                <section aria-label="Разделы продукции" className="order-[-3] border-b border-[#d7e0d7] bg-white">
                     <div className="mx-auto max-w-7xl px-5 md:px-8">
                         <div className="grid md:grid-cols-3">
                             <QuickLink
@@ -580,7 +559,7 @@ export default async function HomePage() {
                                     Максилин
                                 </p>
 
-                                <h2 className="mt-3 text-3xl font-black tracking-tight text-[#29380E] uppercase italic md:text-5xl">
+                                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#124536] md:text-4xl">
                                     Один штамм
                                     2585 —
                                     <span className="text-[#21AA57]">
@@ -627,29 +606,9 @@ export default async function HomePage() {
                             </div>
 
                             <div className="grid gap-4 md:grid-cols-3">
-                                <MaxilinCard
-                                    href="/product/maxilin-liquid"
-                                    src="/images/maxilinAlmata.jpeg"
-                                    title="Жидкий Максилин"
-                                    subtitle="Кисломолочная форма"
-                                    label="500 мл"
-                                />
-
-                                <MaxilinCard
-                                    href="/product/maxilin-dry"
-                                    src="/images/suhoiMaxilin.jpeg"
-                                    title="Сухой Максилин"
-                                    subtitle="Кисломолочная форма"
-                                    label="20 саше"
-                                />
-
-                                <MaxilinCard
-                                    href="/maxilin/superprobiotic"
-                                    src="/images/superprobiotic.jpeg"
-                                    title="Максилин Триллион"
-                                    subtitle="Немолочная форма"
-                                    label="50 саше"
-                                />
+                                {featuredProducts?.filter((product) => ["maxilin-liquid", "maxilin-dry", "maxilin-trillion"].includes(product.slug)).map((product) => (
+                                    <HeroProduct key={product.id} href={`/product/${product.slug}`} image={product.images[0]} label={product.name} />
+                                ))}
                             </div>
                         </div>
                     </div>
@@ -672,7 +631,7 @@ export default async function HomePage() {
                                 перед покупкой
                             </p>
 
-                            <h2 className="mt-3 text-3xl font-black tracking-tight text-[#29380E] uppercase italic md:text-5xl">
+                            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#124536] md:text-4xl">
                                 Что вы хотите
                                 <span className="text-[#21AA57]">
                                     {" "}
@@ -725,14 +684,14 @@ export default async function HomePage() {
 
                 <section className="py-20 md:py-28">
                     <div className="container mx-auto grid gap-12 px-4 md:px-6 lg:grid-cols-2 lg:items-center">
-                        <div className="relative min-h-[440px] overflow-hidden rounded-[3rem] bg-[#29380E]">
-                            <Image
-                                src="/images/larginine.webp"
-                                alt="L-Аргинин L-Arginine EnergyMax — аминокислота"
+                        <div className="relative min-h-[320px] overflow-hidden rounded-2xl bg-[#EEECE3]">
+                            {featuredProducts?.find((product) => product.slug === "l-arginine-sublingual-gel")?.images[0] && <Image
+                                src={featuredProducts.find((product) => product.slug === "l-arginine-sublingual-gel")!.images[0].src}
+                                alt={featuredProducts.find((product) => product.slug === "l-arginine-sublingual-gel")!.images[0].alt || "L-Аргинин"}
                                 fill
                                 sizes="(max-width: 1024px) 100vw, 50vw"
                                 className="object-contain p-12"
-                            />
+                            />}
                         </div>
 
                         <div>
@@ -747,7 +706,7 @@ export default async function HomePage() {
                                 </span>
                             </div>
 
-                            <h2 className="mt-5 text-3xl font-black tracking-tight text-[#29380E] uppercase italic md:text-5xl">
+                            <h2 className="mt-5 text-3xl font-semibold tracking-tight text-[#124536] md:text-4xl">
                                 L-Аргинин —
                                 <span className="text-[#21AA57]">
                                     {" "}
@@ -785,10 +744,7 @@ export default async function HomePage() {
                                     text="Тмин · тмин + гвоздика · гвоздика · мята"
                                 />
 
-                                <MiniFact
-                                    title="2 800 сом"
-                                    text="Цена одного флакона"
-                                />
+                                <MiniFact title="Цена и наличие" text="Актуальные данные в карточке товара" />
                             </div>
 
                             <Link
@@ -813,7 +769,7 @@ export default async function HomePage() {
 
                 <section
                     id="catalog"
-                    className="scroll-mt-28 border-y border-[#d7e0d7] bg-white py-16 md:py-24"
+                    className="order-[-2] scroll-mt-28 border-y border-[#d7e0d7] bg-white py-16 md:py-24"
                 >
                     <div className="container mx-auto px-4 md:px-6">
                         <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
@@ -824,11 +780,7 @@ export default async function HomePage() {
                                 </p>
 
                                 <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#123D32] md:text-5xl">
-                                    Выберите
-                                    <span className="text-[#21AA57]">
-                                        {" "}
-                                        продукт
-                                    </span>
+                                    Наша продукция
                                 </h2>
                             </div>
 
@@ -844,91 +796,10 @@ export default async function HomePage() {
                             </p>
                         </div>
 
-                        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                            {featuredProducts === null && <p>Каталог временно недоступен. Попробуйте позже.</p>}
-                            {featuredProducts?.map(
-                                (
-                                    product,
-                                ) => {
-                                    const image =
-                                        product
-                                            .images[0];
-
-                                    const href =
-                                        product.slug ===
-                                        "maxilin-superprobiotic-50"
-                                            ? "/maxilin/superprobiotic"
-                                            : `/product/${product.slug}`;
-
-                                    return (
-                                        <Link
-                                            key={
-                                                product.slug
-                                            }
-                                            href={
-                                                href
-                                            }
-                                            className="group overflow-hidden rounded-2xl border border-[#d7e0d7] bg-white transition-shadow hover:shadow-md"
-                                        >
-                                            <div className="relative aspect-[4/3] bg-white">
-                                                {image && (
-                                                    <Image
-                                                        src={
-                                                            image.src
-                                                        }
-                                                        alt={
-                                                            image.alt
-                                                        }
-                                                        fill
-                                                        sizes="(max-width: 768px) 100vw, 33vw"
-                                                        className="object-contain p-6 transition-transform duration-300 group-hover:scale-105"
-                                                    />
-                                                )}
-                                            </div>
-
-                                            <div className="p-6">
-                                                {product.heroTag && (
-                                                    <p className="text-[9px] font-black tracking-[0.18em] text-[#21AA57] uppercase">
-                                                        {
-                                                            product.heroTag
-                                                        }
-                                                    </p>
-                                                )}
-
-                                                <h3 className="mt-2 text-xl font-bold text-[#123D32]">
-                                                    {
-                                                        product.name
-                                                    }
-                                                </h3>
-
-                                                {product.packInfo && (
-                                                    <p className="mt-2 text-xs leading-5 text-[#29380E]/45">
-                                                        {
-                                                            product.packInfo
-                                                        }
-                                                    </p>
-                                                )}
-
-                                                <div className="mt-5 flex items-end justify-between gap-3">
-                                                    <p className="text-2xl font-bold text-[#123D32]">
-                                                        от {product.displayPrice.toLocaleString(
-                                                            "ru-RU",
-                                                        )}{" "}
-                                                        сом
-                                                    </p>
-
-                                                    <ArrowRight
-                                                        className="h-5 w-5 text-[#29380E] transition-transform group-hover:translate-x-1"
-                                                        aria-hidden="true"
-                                                    />
-                                                </div>
-                                                <p className="mt-2 text-xs">{product.available ? "В наличии" : "Нет в наличии"}</p>
-                                            </div>
-                                        </Link>
-                                    );
-                                },
-                            )}
-                        </div>
+                        {featuredProducts === null ? <p>Каталог временно недоступен. Попробуйте позже.</p> : <HomeProductFilter
+                            categories={Array.from(new Map(featuredProducts.flatMap(product => product.productCategory?.isActive ? [[product.productCategory.id, { id: product.productCategory.id, name: product.productCategory.name }] as const] : [])).values())}
+                            items={featuredProducts.map(product => ({ id: product.id, categoryId: product.productCategory?.isActive ? product.productCategory.id : null, content: <ProductCard product={{ ...product, priceKgs: product.displayPrice }} /> }))}
+                        />}
                     </div>
                 </section>
 
@@ -936,9 +807,9 @@ export default async function HomePage() {
                     DELIVERY
                 ================================== */}
 
-                <section className="py-20 md:py-24">
+                <section className="order-[-1] py-20 md:py-24">
                     <div className="container mx-auto px-4 md:px-6">
-                        <div className="grid gap-10 overflow-hidden rounded-[3rem] bg-[#29380E] p-8 text-white md:p-12 lg:grid-cols-[0.85fr_1.15fr] lg:p-14">
+                        <div className="grid gap-10 overflow-hidden rounded-2xl bg-[#EEECE3] p-8 text-[#23332B] md:p-12 lg:grid-cols-[0.85fr_1.15fr] lg:p-14">
                             <div>
                                 <Globe2
                                     className="h-10 w-10 text-[#21AA57]"
@@ -949,7 +820,7 @@ export default async function HomePage() {
                                     Доставка
                                 </p>
 
-                                <h2 className="mt-3 text-3xl font-black tracking-tight uppercase italic md:text-5xl">
+                                <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
                                     Кыргызстан
                                     <span className="text-[#21AA57]">
                                         {" "}
@@ -959,18 +830,15 @@ export default async function HomePage() {
                             </div>
 
                             <div>
-                                <p className="text-sm leading-7 text-white/65 md:text-base">
+                                <p className="text-sm leading-7 text-[#40564a] md:text-base">
                                     Заказы
                                     принимаются
                                     через сайт и
                                     WhatsApp.
-                                    По Кыргызстану
-                                    доставка
-                                    предоставляется
-                                    в подарок.
+                                    {" "}{deliverySummary}
                                 </p>
 
-                                <p className="mt-4 text-sm leading-7 text-white/65 md:text-base">
+                                <p className="mt-4 text-sm leading-7 text-[#40564a] md:text-base">
                                     Возможность
                                     отправки
                                     Максилина,
@@ -1041,7 +909,7 @@ export default async function HomePage() {
                                 aria-hidden="true"
                             />
 
-                            <h2 className="mt-5 text-3xl font-black tracking-tight text-[#29380E] uppercase italic md:text-5xl">
+                            <h2 className="mt-5 text-3xl font-semibold tracking-tight text-[#124536] md:text-4xl">
                                 Информация
                                 <span className="text-[#21AA57]">
                                     {" "}
@@ -1101,7 +969,7 @@ export default async function HomePage() {
                                 Частые вопросы
                             </p>
 
-                            <h2 className="mt-3 text-center text-3xl font-black tracking-tight text-[#29380E] uppercase italic md:text-5xl">
+                            <h2 className="mt-3 text-center text-3xl font-semibold tracking-tight text-[#124536] md:text-4xl">
                                 Короткие
                                 <span className="text-[#21AA57]">
                                     {" "}
@@ -1149,7 +1017,7 @@ export default async function HomePage() {
                                 aria-hidden="true"
                             />
 
-                            <h2 className="mt-5 text-3xl font-black tracking-tight uppercase italic md:text-5xl">
+                            <h2 className="mt-5 text-3xl font-semibold tracking-tight md:text-4xl">
                                 Подобрать
                                 продукт
                             </h2>
@@ -1197,27 +1065,25 @@ export default async function HomePage() {
 
 function HeroProduct({
                          href,
-                         src,
-                         alt,
+                         image,
                          label,
                      }: {
     href: string;
-    src: string;
-    alt: string;
+    image?: { src: string; alt: string };
     label: string;
 }) {
     return (
         <Link
             href={href}
-            className="group relative aspect-square overflow-hidden rounded-xl bg-[#F4F6EF]"
+            className="group relative aspect-[3/4] overflow-hidden rounded-lg bg-white"
         >
-            <Image
-                src={src}
-                alt={alt}
+            {image?.src ? <Image
+                src={image.src}
+                alt={image.alt || label}
                 fill
                 sizes="(max-width: 768px) 45vw, 22vw"
                 className="object-contain p-2 transition-transform duration-300 group-hover:scale-105 lg:p-5"
-            />
+            /> : <span className="flex h-full items-center justify-center p-2 text-center text-xs text-[#53665b]">Изображение отсутствует</span>}
 
             <span className="absolute bottom-1 left-1 rounded bg-[#123D32] px-1.5 py-1 text-[9px] font-bold text-white lg:bottom-3 lg:left-3 lg:px-3">
                 {label}
@@ -1271,54 +1137,6 @@ function QuickLink({
     );
 }
 
-// ==========================================
-// MAXILIN CARD
-// ==========================================
-
-function MaxilinCard({
-                         href,
-                         src,
-                         title,
-                         subtitle,
-                         label,
-                     }: {
-    href: string;
-    src: string;
-    title: string;
-    subtitle: string;
-    label: string;
-}) {
-    return (
-        <Link
-            href={href}
-            className="group overflow-hidden rounded-[2rem] border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-        >
-            <div className="relative aspect-square">
-                <Image
-                    src={src}
-                    alt={title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 30vw"
-                    className="object-contain p-5 transition-transform group-hover:scale-105"
-                />
-            </div>
-
-            <div className="p-5">
-                <span className="rounded-full bg-[#21AA57]/10 px-3 py-1 text-[9px] font-black text-[#21AA57] uppercase">
-                    {label}
-                </span>
-
-                <h3 className="mt-4 font-black text-[#29380E]">
-                    {title}
-                </h3>
-
-                <p className="mt-2 text-xs text-[#29380E]/45">
-                    {subtitle}
-                </p>
-            </div>
-        </Link>
-    );
-}
 
 // ==========================================
 // KNOWLEDGE CARD

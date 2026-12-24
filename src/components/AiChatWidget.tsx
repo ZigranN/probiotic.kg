@@ -169,7 +169,7 @@ export default function AiChatWidget() {
                     onClick={() => setIsOpen(true)}
                     aria-label="Открыть AI-ассистента"
                     aria-haspopup="dialog"
-                    className="fixed right-4 bottom-24 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#21AA57] text-white shadow-lg transition hover:bg-[#1a8a46] focus-visible:ring-4 focus-visible:ring-[#21AA57]/30 focus-visible:outline-none md:right-6 md:bottom-6 md:h-16 md:w-16"
+                    className="fixed right-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#21AA57] text-white shadow-lg transition hover:bg-[#1a8a46] focus-visible:ring-4 focus-visible:ring-[#21AA57]/30 focus-visible:outline-none md:right-6 md:bottom-6 md:h-16 md:w-16"
                 >
                     <MessageCircle
                         className="h-7 w-7"
@@ -190,7 +190,7 @@ export default function AiChatWidget() {
                     role="dialog"
                     aria-modal="false"
                     aria-labelledby="ai-chat-title"
-                    className="fixed right-3 bottom-24 left-3 z-[70] flex max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl md:right-6 md:bottom-6 md:left-auto md:h-[600px] md:w-96 md:max-h-[calc(100dvh-3rem)]"
+                    className="fixed right-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] left-3 z-[70] flex max-h-[calc(100dvh-7rem-env(safe-area-inset-bottom))] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl md:right-6 md:bottom-6 md:left-auto md:h-[600px] md:w-96 md:max-h-[calc(100dvh-3rem)]"
                 >
                     {/* Шапка */}
                     <header className="flex items-center justify-between bg-gradient-to-r from-[#21AA57] to-[#1a8a46] p-4 text-white">

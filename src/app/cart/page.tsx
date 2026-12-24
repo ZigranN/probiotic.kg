@@ -15,6 +15,7 @@ import {
 
 import { seller } from "@/config/seller";
 import { cartItemKey, useCartStore } from "@/lib/store/cartStore";
+import { deliverySummary } from "@/lib/delivery-seo";
 
 export default function CartPage() {
     const cart = useCartStore((state) => state.items);
@@ -65,11 +66,12 @@ export default function CartPage() {
                 alert('Не удалось подтвердить наличие и цены. Проверьте корзину или попробуйте позже.');
                 return;
             }
-            const result: { items: { slug: string; variantId?: string; sku?: string; name: string; quantity: number; price: number }[]; total: number } = await response.json();
+            const result: { items: { slug: string; variantId?: string; sku?: string; name: string; quantity: number; price: number; image: string | null }[]; total: number } = await response.json();
             if (JSON.stringify(useCartStore.getState().items) !== snapshot) {
                 alert('Корзина изменилась. Проверьте её и попробуйте снова.');
                 return;
             }
+            useCartStore.getState().refreshImages(result.items);
             const changed = result.items.some((item, index) => item.price !== cart[index].price);
             if (changed && !window.confirm(`Цены изменились. Актуальная сумма: ${result.total} сом. Продолжить?`)) return;
             let message = `*Заявка на заказ*\n`;
@@ -147,13 +149,13 @@ export default function CartPage() {
                                     className="flex items-center gap-4 rounded-[2rem] border border-gray-100 bg-white p-4 shadow-sm md:gap-6 md:p-6"
                                 >
                                     <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-2xl bg-gray-50 md:h-24 md:w-24">
-                                        <Image
+                                        {item.image ? <Image
                                             src={item.image}
                                             alt={item.name}
                                             fill
                                             sizes="96px"
                                             className="object-contain p-2"
-                                        />
+                                        /> : <span className="flex h-full items-center justify-center text-center text-xs text-gray-500">Изображение отсутствует</span>}
                                     </div>
 
                                     <div className="flex-grow">
@@ -356,7 +358,7 @@ export default function CartPage() {
                                     </span>
                                 </label>
 
-                                <p className="text-sm text-white/70">Заявка не сохраняется на сайте. Наличие, доставка и окончательная цена подтверждаются менеджером в WhatsApp.</p>
+                                <p className="text-sm text-white/70">{deliverySummary} Заявка не сохраняется на сайте. Наличие, доставка и окончательная цена подтверждаются менеджером в WhatsApp.</p>
                                 <button
                                     type="button"
                                     onClick={handleCheckout}

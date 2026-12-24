@@ -83,6 +83,7 @@ export default async function AdminDashboardPage() {
                         Добро пожаловать, Администратор!
                     </h1>
                     <p className="text-gray-600">Панель управления EnergyMax</p>
+                    <Link href="/admin/categories" className="text-green-700 underline">Управление категориями</Link>
                 </div>
 
                 {/* Статистика */}

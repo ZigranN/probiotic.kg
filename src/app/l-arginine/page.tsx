@@ -222,7 +222,7 @@ const FAQ = [
             "Где купить L-Аргинин в Кыргызстане?",
 
         answer:
-            "L-Аргинин EnergyMax можно заказать на probiotic.kg или через WhatsApp. Доставка по Кыргызстану предоставляется в подарок.",
+            "L-Аргинин EnergyMax можно заказать на probiotic.kg или через WhatsApp. Условия доставки подтверждает менеджер.",
     },
 
     {
@@ -831,7 +831,7 @@ export default async function LArgininePage() {
                             <FactCard
                                 icon={Truck}
                                 title="Кыргызстан"
-                                text="Заказ через сайт и WhatsApp, доставка по Кыргызстану в подарок."
+                                text="Заказ через сайт и WhatsApp. Условия доставки подтверждает менеджер."
                             />
                         </div>
                     </div>
@@ -977,7 +977,7 @@ export default async function LArgininePage() {
                                 <OrderCard
                                     icon={Truck}
                                     title="Кыргызстан"
-                                    text="Доставка по Кыргызстану — в подарок."
+                                    text="Условия доставки подтверждает менеджер."
                                 />
 
                                 <OrderCard

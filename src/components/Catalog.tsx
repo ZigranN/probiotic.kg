@@ -2,6 +2,7 @@ import { readCommerceCatalog } from "@/lib/commerce/read";
 import { seller } from "@/config/seller";
 
 import ProductCard from "@/components/product/ProductCard";
+import HomeProductFilter from "@/components/HomeProductFilter";
 
 // ==========================================
 // CATALOG
@@ -99,16 +100,10 @@ export default async function Catalog() {
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-                        {productsFromDb.map(
-                            (product) => (
-                                <ProductCard
-                                    key={product.id}
-                                    product={{ ...product, priceKgs: product.displayPrice }}
-                                />
-                            ),
-                        )}
-                    </div>
+                    <HomeProductFilter
+                        categories={Array.from(new Map(productsFromDb.flatMap(product => product.productCategory?.isActive ? [[product.productCategory.id, { id: product.productCategory.id, name: product.productCategory.name }] as const] : [])).values())}
+                        items={productsFromDb.map(product => ({ id: product.id, categoryId: product.productCategory?.isActive ? product.productCategory.id : null, content: <ProductCard product={{ ...product, priceKgs: product.displayPrice }} /> }))}
+                    />
                 </div>
             </section>
         );

@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import ImageUploader from '@/components/admin/ImageUploader';
 import type { Prisma } from '@prisma/client';
+import CategorySelect from '@/app/admin/category-select';
 
 type Variant = { id?: string; name: string; sku: string; unitLabel: string; unitsPerPack: number; priceKgs: number; availability: 'IN_STOCK' | 'OUT_OF_STOCK' | 'PREORDER'; isActive: boolean };
-type Product = { id: string; name: string; slug: string; description: string; subtitle: string | null; composition: string | null; seoTitle: string | null; seoDescription: string | null; shortBenefits: Prisma.JsonValue; howToUse: Prisma.JsonValue; cautions: Prisma.JsonValue; relatedSlugs: Prisma.JsonValue; priceKgs: number; oldPriceKgs: number | null; inStock: boolean; isActive: boolean; isFeatured: boolean; images: Prisma.JsonValue; saleVariants: Variant[] };
+type Product = { id: string; name: string; slug: string; productCategoryId: string | null; description: string; subtitle: string | null; composition: string | null; seoTitle: string | null; seoDescription: string | null; shortBenefits: Prisma.JsonValue; howToUse: Prisma.JsonValue; cautions: Prisma.JsonValue; relatedSlugs: Prisma.JsonValue; priceKgs: number; oldPriceKgs: number | null; inStock: boolean; isActive: boolean; isFeatured: boolean; images: Prisma.JsonValue; saleVariants: Variant[] };
 
 const contentFields = [
     ['subtitle', 'Краткое описание', false], ['composition', 'Состав', false],
@@ -36,7 +37,7 @@ export default function ProductEditor({ product }: { product: Product }) {
         const { name, slug, description, priceKgs, oldPriceKgs, inStock, isActive, isFeatured } = data;
         try {
             const content = Object.fromEntries(contentFields.filter(([key]) => key in contentEdits).map(([key, , list]) => [key, list ? contentEdits[key].split('\n').map(s => s.trim()).filter(Boolean) : contentEdits[key]]));
-            const response = await fetch(`/api/admin/products/${product.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, slug, description, priceKgs, oldPriceKgs, inStock, isActive, isFeatured, ...content, ...(imagesChanged ? { images } : {}) }) });
+            const response = await fetch(`/api/admin/products/${product.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, slug, description, priceKgs, oldPriceKgs, inStock, isActive, isFeatured, productCategoryId: data.productCategoryId, ...content, ...(imagesChanged ? { images } : {}) }) });
             if (!response.ok) throw new Error();
             router.push('/admin/products'); router.refresh();
         } catch { setError('Не удалось сохранить товар'); }
@@ -58,6 +59,7 @@ export default function ProductEditor({ product }: { product: Product }) {
         <form onSubmit={saveProduct} className="grid gap-3 rounded-xl bg-white p-5">
             <label>Название <input required className="block w-full border p-2" value={data.name} onChange={e => setData({ ...data, name: e.target.value })} /></label>
             <label>Slug <input required className="block w-full border p-2" value={data.slug} onChange={e => setData({ ...data, slug: e.target.value })} /></label>
+            <CategorySelect value={data.productCategoryId} onChange={productCategoryId => setData({ ...data, productCategoryId })} />
             <label>Описание <textarea required className="block w-full border p-2" value={data.description} onChange={e => setData({ ...data, description: e.target.value })} /></label>
             {contentFields.map(([key, label, list]) => {
                 const original = product[key];

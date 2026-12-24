@@ -60,10 +60,10 @@ describe("P0.3 navigation", () => {
         expect(await redirects()).toContainEqual({ source: "/catalog", destination: "/product", permanent: false });
     });
 
-    it("ROUTE-04 redirects all unavailable arginine variants", async () => {
+    it("ROUTE-04 leaves distinct arginine products on their own routes", async () => {
         const rules = await redirects();
         for (const flavor of ["tmin", "tmin-gvozdika", "gvozdika", "myata"]) {
-            expect(rules).toContainEqual({ source: `/product/l-arginine-${flavor}`, destination: "/product/l-arginine-sublingual-gel", permanent: false });
+            expect(rules.some((rule) => rule.source === `/product/l-arginine-${flavor}`)).toBe(false);
         }
     });
 

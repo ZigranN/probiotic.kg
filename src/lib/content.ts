@@ -4,7 +4,7 @@ import { MAXILIN_STRAIN, maxilinForms } from "@/data/maxilin";
 // GLOBAL CONFIG
 // ==========================================
 export const siteConfig = {
-    brandName: "EnergyMax",
+    brandName: seller.brandName,
 
     siteName: seller.siteName,
     siteUrl: seller.siteUrl,
@@ -264,18 +264,7 @@ export const products: Product[] = [
             "Максилин жидкий — Lactobacillus acidophilus 2585 | probiotic.kg",
         seoDescription:
             "Жидкий кисломолочный Максилин со штаммом Lactobacillus acidophilus 2585. Формат 500 мл, информация о составе, отличиях форм, цене и заказе по Кыргызстану.",
-        reviews: [
-            {
-                name: "Айнура",
-                rating: 5,
-                text: "Понравился жидкий формат. Удобно заказывать курсом.",
-            },
-            {
-                name: "Гульзат",
-                rating: 5,
-                text: "Выбрали именно жидкую форму для домашнего использования.",
-            },
-        ],
+        reviews: [],
         images: [
             {
                 src: "/images/maxilinAlmata.jpeg",
@@ -402,18 +391,7 @@ export const products: Product[] = [
             "Максилин сухой 20 саше — штамм 2585 | probiotic.kg",
         seoDescription:
             "Сухой Максилин 20 саше со штаммом Lactobacillus acidophilus 2585. Кисломолочная сухая форма, отличия от жидкого и SuperProbiotic, цена и заказ по Кыргызстану.",
-        reviews: [
-            {
-                name: "Мадина",
-                rating: 5,
-                text: "Удобный порционный формат для поездок.",
-            },
-            {
-                name: "Жанара",
-                rating: 5,
-                text: "Нравится формат саше — удобно хранить и брать с собой.",
-            },
-        ],
+        reviews: [],
         images: [
             {
                 src: "/images/suxoi-maksilin.svg",
@@ -479,7 +457,7 @@ export const products: Product[] = [
         ],
         keyNotes: [
             `Ключевой штамм — ${MAXILIN_STRAIN.fullName}`,
-            "Актуальная цена — 6 375 сом",
+            "Цену уточняйте у менеджера",
             "Наличие подтверждается при оформлении заказа",
         ],
         features: [
@@ -497,7 +475,7 @@ export const products: Product[] = [
         ],
         composition:
             `Ключевой штамм — ${MAXILIN_STRAIN.fullName}. Полный состав проверяйте по маркировке конкретной упаковки.`,
-        badges: ["Мягкая упаковка", "В наличии", "6 375 сом"],
+        badges: ["Мягкая упаковка", "В наличии", "Цену уточняйте у менеджера"],
         tags: ["Максилин", "мягкая упаковка", "пробиотик", "EnergyMax"],
         images: [],
         imageBg: "from-[#21AA57]/15 via-[#7ED957]/10 to-transparent",
@@ -606,13 +584,13 @@ export const products: Product[] = [
             {
                 question: "Какая цена?",
                 answer:
-                    "Упаковка Maxilin SuperProbiotic 50 саше стоит 7 225 сом. Условия доставки уточняйте у менеджера.",
+                    "Цену и условия доставки уточняйте у менеджера.",
             },
         ],
         seoTitle:
             "Maxilin SuperProbiotic 50 саше — 20 млрд CFU, штамм 2585 | probiotic.kg",
         seoDescription:
-            "Maxilin SuperProbiotic: 50 саше, один штамм Lactobacillus acidophilus 2585, 20 млрд CFU в саше, 1 триллион CFU в упаковке. Цена 7 225 сом.",
+            "Maxilin SuperProbiotic: 50 саше, один штамм Lactobacillus acidophilus 2585, 20 млрд CFU в саше, 1 триллион CFU в упаковке. Цену уточняйте у менеджера.",
         reviews: [],
         images: [
             {
@@ -649,17 +627,17 @@ export const products: Product[] = [
         packInfo: "10 суппозиториев",
         shortBenefits: [
             "Локальный формат",
-            "Мягкость и комфорт",
-            "Физиологичный формат ухода",
+            "Суппозитории",
+            "Состав и применение проверяйте по инструкции",
             "Временно нет в наличии",
         ],
         description:
             "Свечи с Максилином — локальная форма продукции. Временно нет в наличии; поступление уточняйте у менеджера.",
         forWhom: [
             "Для женщин и мужчин",
-            "Для тех, кому нужен локальный формат поддержки",
+            "Для тех, кто выбирает локальный формат",
             "Способ применения — по инструкции конкретного продукта",
-            "Для тех, кто выбирает мягкий физиологичный состав",
+            "Состав проверяйте по маркировке",
         ],
         keyNotes: [
             "Основа — натуральное масло какао",
@@ -710,18 +688,7 @@ export const products: Product[] = [
             "Свечи с Максилином — нет в наличии | probiotic.kg",
         seoDescription:
             "Свечи с Максилином на основе масла какао и Lactobacillus acidophilus. Временно нет в наличии.",
-        reviews: [
-            {
-                name: "Гульмира",
-                rating: 5,
-                text: "Понравился мягкий формат и состав. Удобно использовать курсом.",
-            },
-            {
-                name: "Алина",
-                rating: 5,
-                text: "Выбрала из-за минимального состава и деликатного действия.",
-            },
-        ],
+        reviews: [],
         images: [
             {
                 src: "/images/svechi.jpeg",
@@ -836,7 +803,7 @@ export const products: Product[] = [
             "Подъязычный формат",
             "4 отдельных вкусовых варианта",
             "Компактный флакон",
-            "Цена одного флакона — 2 800 сом",
+            "Цену уточняйте у менеджера",
         ],
         howToUse: [
             "Способ применения проверяйте по инструкции на упаковке",
@@ -864,7 +831,7 @@ export const products: Product[] = [
             "Аминокислота",
             "Подъязычный формат",
             "4 варианта",
-            "2 800 сом",
+            "Цену уточняйте у менеджера",
         ],
         tags: [
             "L-Аргинин",
@@ -911,9 +878,9 @@ export const products: Product[] = [
             },
         ],
         seoTitle:
-            "L-Аргинин (L-Arginine) EnergyMax — 2 800 сом | probiotic.kg",
+            "L-Аргинин (L-Arginine) EnergyMax | probiotic.kg",
         seoDescription:
-            "L-Аргинин EnergyMax в подъязычном формате: 4 варианта вкуса, цена 2 800 сом, доставка по Кыргызстану.",
+            "L-Аргинин EnergyMax в подъязычном формате: 4 варианта вкуса. Цену и условия доставки уточняйте у менеджера.",
         images: [
             {
                 src: "/images/larginine.webp",

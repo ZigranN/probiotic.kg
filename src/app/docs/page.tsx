@@ -9,7 +9,8 @@ import {
 import { seller } from "@/config/seller";
 
 export const metadata: Metadata = {
-    title: "Документы на продукцию | probiotic.kg",
+    title: "Документы на продукцию",
+    alternates: { canonical: "/docs" },
     description:
         "Патентные, экспертные и информационные документы по продукции, представленной на probiotic.kg.",
 };

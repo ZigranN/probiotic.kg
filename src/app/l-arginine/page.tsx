@@ -56,7 +56,7 @@ export const metadata: Metadata = {
         "L-Аргинин L-Arginine — аминокислота, оксид азота, EnergyMax",
 
     description:
-        "Что такое L-Аргинин (L-Arginine): аминокислота, участие в синтезе оксида азота NO, варианты EnergyMax, цена 2 800 сом, заказ в Кыргызстане.",
+        "Что такое L-Аргинин (L-Arginine): аминокислота, участие в синтезе оксида азота NO, варианты EnergyMax, цена и заказ в Кыргызстане.",
 
     keywords: [
         "L-Аргинин",
@@ -214,7 +214,7 @@ const FAQ = [
             "Сколько стоит L-Аргинин EnergyMax?",
 
         answer:
-            "Актуальная цена одного флакона — 2 800 сом. Наличие конкретного варианта подтверждается при оформлении заказа.",
+            "Цену и наличие конкретного варианта уточняйте на странице товара или при оформлении заказа.",
     },
 
     {
@@ -962,8 +962,8 @@ export default async function LArgininePage() {
                                     заказать на
                                     probiotic.kg или
                                     через WhatsApp.
-                                    Цена одного флакона —
-                                    2 800 сом.
+                                    Цену конкретного варианта
+                                    уточняйте на странице товара.
                                 </p>
                             </div>
 
@@ -971,7 +971,7 @@ export default async function LArgininePage() {
                                 <OrderCard
                                     icon={PackageCheck}
                                     title="Цена"
-                                    text="2 800 сом за один флакон."
+                                    text="Цену конкретного варианта уточняйте на странице товара."
                                 />
 
                                 <OrderCard
@@ -1110,8 +1110,7 @@ export default async function LArgininePage() {
                             </h2>
 
                             <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-white/80 md:text-base">
-                                4 варианта ·
-                                2 800 сом · заказ
+                                4 варианта · заказ
                                 через probiotic.kg
                                 и WhatsApp.
                             </p>

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { seller } from "@/config/seller";
 
 export const metadata: Metadata = {
-    title: "Публичная оферта | probiotic.kg",
+    title: "Публичная оферта",
+    alternates: { canonical: "/offer" },
     description:
         "Условия оформления и выполнения заказов в интернет-магазине probiotic.kg.",
 };

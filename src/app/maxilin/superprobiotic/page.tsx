@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 
-import Image from "next/image";
 import Link from "next/link";
 
 import {
     ArrowRight,
-    CheckCircle2,
     Dna,
     FileText,
     Globe2,
@@ -24,11 +22,11 @@ import { seller } from "@/config/seller";
 export const metadata: Metadata = {
     title: {
         absolute:
-            "Максилин Триллион — SuperProbiotic 50 саше | probiotic.kg",
+            "MAXILIN Superprobiotics — Максилин Триллион",
     },
 
     description:
-        "Максилин Триллион Maxilin SuperProbiotic: 1 штамм Lactobacillus acidophilus 2585, 20 млрд CFU в саше, 50 саше, 1 триллион CFU в упаковке. Цена 7 800 сом.",
+        "Информация о MAXILIN Superprobiotics — Максилин Триллион. Состав и условия приобретения уточняйте перед покупкой.",
 
     alternates: {
         canonical:
@@ -49,20 +47,17 @@ export const metadata: Metadata = {
             "/maxilin/superprobiotic",
 
         title:
-            "Максилин Триллион — Maxilin SuperProbiotic",
+            "MAXILIN Superprobiotics — Максилин Триллион",
 
         description:
-            "50 саше · 20 млрд CFU в одном саше · 1 триллион CFU в упаковке · Lactobacillus acidophilus 2585.",
+            "Информация о MAXILIN Superprobiotics — Максилин Триллион.",
 
-        images: [
-            {
-                url:
-                    "/images/superprobiotic.jpeg",
+    },
 
-                alt:
-                    "Максилин Триллион Maxilin SuperProbiotic 50 саше",
-            },
-        ],
+    twitter: {
+        card: "summary_large_image",
+        title: "MAXILIN Superprobiotics — Максилин Триллион",
+        description: "Информация о MAXILIN Superprobiotics — Максилин Триллион.",
     },
 
     robots: {
@@ -95,7 +90,7 @@ const faq = [
             "Что такое Максилин Триллион?",
 
         answer:
-            "Максилин Триллион — сухая немолочная форма Maxilin SuperProbiotic в упаковке 50 саше. В представленной версии используется Lactobacillus acidophilus 2585.",
+            "Максилин Триллион — название, под которым представлен Maxilin SuperProbiotic. Сведения о составе и форме выпуска проверяйте на упаковке.",
     },
 
     {
@@ -103,7 +98,7 @@ const faq = [
             "Почему он называется Триллион?",
 
         answer:
-            "В одном саше заявлено 20 млрд CFU. В упаковке 50 саше: 20 млрд × 50 = 1 триллион CFU суммарно в полной упаковке.",
+            "«Триллион» используется как название продукта. Актуальные характеристики проверяйте на маркировке конкретной упаковки.",
     },
 
     {
@@ -111,7 +106,7 @@ const faq = [
             "Сколько штаммов в Максилине Триллион?",
 
         answer:
-            "В представленной на probiotic.kg версии указан один ключевой штамм — Lactobacillus acidophilus 2585.",
+            "Информацию о штаммах и составе проверяйте на маркировке конкретной упаковки.",
     },
 
     {
@@ -119,7 +114,7 @@ const faq = [
             "Что такое Шанхайский Максилин?",
 
         answer:
-            "По запросу «Шанхайский Максилин» покупатели могут искать китайскую немолочную форму Maxilin SuperProbiotic. На probiotic.kg она представлена как Максилин Триллион — 50 саше. Это не отдельная четвертая форма.",
+            "По этому запросу могут искать Maxilin SuperProbiotic. Название и характеристики конкретного продукта проверяйте на упаковке.",
     },
 
     {
@@ -127,7 +122,7 @@ const faq = [
             "Максилин Триллион молочный или немолочный?",
 
         answer:
-            "Эта форма является немолочной. Для неё используется растительная производственная среда на основе виноградных косточек.",
+            "Состав и сведения об аллергенах проверяйте на маркировке конкретной упаковки.",
     },
 
     {
@@ -135,7 +130,7 @@ const faq = [
             "Где производится Максилин Триллион?",
 
         answer:
-            "Представленная версия Maxilin SuperProbiotic производится в Китае.",
+            "Страну производства проверяйте на маркировке конкретной упаковки.",
     },
 
     {
@@ -143,7 +138,7 @@ const faq = [
             "Сколько стоит Максилин Триллион?",
 
         answer:
-            "Цена упаковки из 50 саше на probiotic.kg — 7 800 сом.",
+            "Актуальную цену и наличие уточняйте у менеджера.",
     },
 
     {
@@ -187,144 +182,11 @@ function StructuredData() {
         ],
 
         description:
-            "Сухая немолочная форма Maxilin SuperProbiotic: Lactobacillus acidophilus 2585, 20 млрд CFU в одном саше, 50 саше и 1 триллион CFU суммарно в упаковке.",
+            "Информация о Maxilin SuperProbiotic — Максилин Триллион.",
 
         url,
 
-        image: [
-            `${baseUrl}/images/superprobiotic.jpeg`,
-        ],
 
-        sku:
-            "maxilin-superprobiotic-50",
-
-        brand: {
-            "@type":
-                "Brand",
-
-            name:
-                "EnergyMax",
-        },
-
-        additionalProperty: [
-            {
-                "@type":
-                    "PropertyValue",
-
-                name:
-                    "Штамм",
-
-                value:
-                    "Lactobacillus acidophilus 2585",
-            },
-
-            {
-                "@type":
-                    "PropertyValue",
-
-                name:
-                    "Количество штаммов",
-
-                value:
-                    "1",
-            },
-
-            {
-                "@type":
-                    "PropertyValue",
-
-                name:
-                    "CFU в одном саше",
-
-                value:
-                    "20 млрд CFU",
-            },
-
-            {
-                "@type":
-                    "PropertyValue",
-
-                name:
-                    "Количество саше",
-
-                value:
-                    "50",
-            },
-
-            {
-                "@type":
-                    "PropertyValue",
-
-                name:
-                    "CFU в упаковке",
-
-                value:
-                    "1 триллион CFU",
-            },
-
-            {
-                "@type":
-                    "PropertyValue",
-
-                name:
-                    "Форма",
-
-                value:
-                    "Сухая немолочная",
-            },
-
-            {
-                "@type":
-                    "PropertyValue",
-
-                name:
-                    "Производственная среда",
-
-                value:
-                    "Растительная, на основе виноградных косточек",
-            },
-
-            {
-                "@type":
-                    "PropertyValue",
-
-                name:
-                    "Страна производства",
-
-                value:
-                    "Китай",
-            },
-        ],
-
-        offers: {
-            "@type":
-                "Offer",
-
-            url,
-
-            price:
-                "7800",
-
-            priceCurrency:
-                "KGS",
-
-            availability:
-                "https://schema.org/InStock",
-
-            itemCondition:
-                "https://schema.org/NewCondition",
-
-            seller: {
-                "@type":
-                    "Organization",
-
-                "@id":
-                    `${baseUrl}/#organization`,
-
-                name:
-                seller.legalName,
-            },
-        },
     };
 
     const breadcrumbSchema = {
@@ -429,7 +291,7 @@ function StructuredData() {
 export default function SuperProbioticPage() {
     const whatsappText =
         encodeURIComponent(
-            "Здравствуйте! Хочу заказать Максилин Триллион — Maxilin SuperProbiotic 50 саше.",
+            "Здравствуйте! Хочу уточнить информацию о Максилин Триллион — Maxilin SuperProbiotic.",
         );
 
     const whatsappUrl =
@@ -470,7 +332,7 @@ export default function SuperProbioticPage() {
                             </div>
 
                             <p className="text-xs font-black tracking-[0.2em] text-[#21AA57] uppercase">
-                                Maxilin SuperProbiotic
+                                MAXILIN Superprobiotics
                             </p>
 
                             <h1 className="mt-4 text-4xl leading-[0.95] font-black tracking-tight uppercase italic md:text-6xl">
@@ -482,44 +344,14 @@ export default function SuperProbioticPage() {
                             </h1>
 
                             <p className="mt-5 text-xl font-black">
-                                50 саше · 1 штамм · 20 млрд CFU / саше
+                                Информация о продукте
                             </p>
 
                             <p className="mt-6 max-w-2xl text-base leading-8 text-white/65">
-                                Сухая немолочная форма
-                                Максилина на основе{" "}
-                                <strong className="text-white">
-                                    Lactobacillus acidophilus 2585
-                                </strong>
-                                . В полной упаковке 50
-                                саше — суммарно{" "}
-                                <strong className="text-[#21AA57]">
-                                    1 триллион CFU
-                                </strong>
-                                .
+                                Состав, форму выпуска и другие характеристики
+                                проверяйте на маркировке конкретной упаковки.
                             </p>
 
-                            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                                <Fact
-                                    value="1"
-                                    label="штамм"
-                                />
-
-                                <Fact
-                                    value="20 млрд"
-                                    label="CFU / саше"
-                                />
-
-                                <Fact
-                                    value="50"
-                                    label="саше"
-                                />
-
-                                <Fact
-                                    value="1 трлн"
-                                    label="CFU / упаковка"
-                                />
-                            </div>
 
                             <div className="mt-8 flex flex-wrap gap-3">
                                 <a
@@ -530,29 +362,22 @@ export default function SuperProbioticPage() {
                                 >
                                     <MessageCircle className="h-4 w-4" />
 
-                                    Заказать за 7 800 сом
+                                    Уточнить информацию
                                 </a>
 
                                 <Link
-                                    href="/maxilin"
+                                    href="/product"
                                     className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-6 py-4 text-sm font-black"
                                 >
-                                    Все формы Максилина
+                                    Перейти в каталог
 
                                     <ArrowRight className="h-4 w-4" />
                                 </Link>
                             </div>
                         </div>
 
-                        <div className="relative mx-auto aspect-square w-full max-w-xl overflow-hidden rounded-[3rem] border border-white/10 bg-white/5">
-                            <Image
-                                src="/images/superprobiotic.jpeg"
-                                alt="Максилин Триллион Maxilin SuperProbiotic 50 саше"
-                                fill
-                                priority
-                                sizes="(max-width: 1024px) 90vw, 45vw"
-                                className="object-contain p-8"
-                            />
+                        <div className="mx-auto flex aspect-square w-full max-w-xl items-center justify-center rounded-[3rem] border border-white/10 bg-white/5 p-8 text-center text-white/70">
+                            Изображение товара отсутствует
                         </div>
                     </div>
                 </section>
@@ -577,26 +402,26 @@ export default function SuperProbioticPage() {
                             <div className="mt-8 grid gap-5 md:grid-cols-2">
                                 <InfoCard
                                     icon={Dna}
-                                    title="Lactobacillus acidophilus 2585"
-                                    text="В представленной версии используется один ключевой штамм — Lactobacillus acidophilus 2585."
+                                    title="Состав"
+                                    text="Состав и сведения о штаммах проверяйте на упаковке."
                                 />
 
                                 <InfoCard
                                     icon={PackageCheck}
-                                    title="50 саше"
-                                    text="В одной упаковке находится 50 индивидуальных саше."
+                                    title="Форма выпуска"
+                                    text="Форму выпуска и количество проверяйте на упаковке."
                                 />
 
                                 <InfoCard
-                                    icon={CheckCircle2}
-                                    title="20 млрд CFU"
-                                    text="Заявленное количество в одном саше — 20 миллиардов CFU."
+                                    icon={ShieldCheck}
+                                    title="Применение"
+                                    text="Способ применения и ограничения проверяйте на упаковке."
                                 />
 
                                 <InfoCard
                                     icon={Globe2}
-                                    title="Производство — Китай"
-                                    text="Для этой немолочной версии используется растительная производственная среда на основе виноградных косточек."
+                                    title="Производство"
+                                    text="Сведения о производителе и стране производства проверяйте на упаковке."
                                 />
                             </div>
                         </div>
@@ -609,7 +434,7 @@ export default function SuperProbioticPage() {
                     <div className="container mx-auto px-4 md:px-6">
                         <div className="mx-auto max-w-5xl rounded-[3rem] bg-[#29380E] p-8 text-white md:p-12">
                             <p className="text-xs font-black tracking-[0.2em] text-[#21AA57] uppercase">
-                                Простая математика
+                                О названии
                             </p>
 
                             <h2 className="mt-3 text-3xl font-black uppercase italic md:text-5xl">
@@ -620,22 +445,10 @@ export default function SuperProbioticPage() {
                                 </span>
                             </h2>
 
-                            <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-7 text-center">
-                                <p className="text-xl font-black md:text-3xl">
-                                    20 млрд CFU × 50 саше
-                                </p>
-
-                                <p className="mt-4 text-3xl font-black text-[#21AA57] md:text-5xl">
-                                    = 1 триллион CFU
-                                </p>
-                            </div>
-
                             <p className="mt-6 text-sm leading-7 text-white/60">
-                                CFU — характеристика
-                                количества жизнеспособных
-                                микроорганизмов продукта.
-                                Это не рекомендация по
-                                количеству саше в день.
+                                «Триллион» используется как название продукта.
+                                Количество микроорганизмов и способ применения
+                                проверяйте на маркировке конкретной упаковки.
                             </p>
                         </div>
                     </div>
@@ -659,20 +472,12 @@ export default function SuperProbioticPage() {
                                 <strong className="text-[#29380E]">
                                     «Шанхайский Максилин»
                                 </strong>{" "}
-                                покупатели могут искать
-                                китайскую немолочную форму
-                                Maxilin SuperProbiotic.
+                                могут искать Maxilin SuperProbiotic.
                             </p>
 
                             <p className="mt-4 text-base leading-8 text-[#29380E]/60">
-                                На probiotic.kg она
-                                представлена как{" "}
-                                <strong className="text-[#29380E]">
-                                    Максилин Триллион —
-                                    50 саше
-                                </strong>
-                                . Это не отдельная
-                                четвертая форма Максилина.
+                                Название и характеристики конкретного продукта
+                                проверяйте на упаковке.
                             </p>
                         </div>
                     </div>
@@ -686,7 +491,7 @@ export default function SuperProbioticPage() {
                             <InfoCard
                                 icon={PackageCheck}
                                 title="Цена"
-                                text="7 800 сом за упаковку 50 саше."
+                                text="Актуальную цену и наличие уточняйте у менеджера."
                             />
 
                             <InfoCard
@@ -789,7 +594,7 @@ export default function SuperProbioticPage() {
                             </h2>
 
                             <p className="mt-4 text-lg font-black">
-                                50 саше · 7 800 сом
+                                Уточните информацию у менеджера
                             </p>
 
                             <a
@@ -800,7 +605,7 @@ export default function SuperProbioticPage() {
                             >
                                 <MessageCircle className="h-4 w-4" />
 
-                                Заказать в WhatsApp
+                                Написать в WhatsApp
                             </a>
                         </div>
                     </div>
@@ -814,25 +619,6 @@ export default function SuperProbioticPage() {
 // COMPONENTS
 // ==========================================
 
-function Fact({
-                  value,
-                  label,
-              }: {
-    value: string;
-    label: string;
-}) {
-    return (
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-            <p className="text-lg font-black text-[#21AA57]">
-                {value}
-            </p>
-
-            <p className="mt-1 text-[9px] font-black tracking-wider text-white/40 uppercase">
-                {label}
-            </p>
-        </div>
-    );
-}
 
 function InfoCard({
                       icon: Icon,

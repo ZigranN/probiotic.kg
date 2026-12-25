@@ -63,6 +63,9 @@ export async function POST(req: NextRequest) {
         if (body.data.productCategoryId && !await prisma.productCategory.findFirst({ where: { id: body.data.productCategoryId, isActive: true }, select: { id: true } })) {
             return privateJson({ success: false, error: 'Категория недоступна' }, { status: 400 });
         }
+        if (body.data.brandId && !await prisma.brand.findFirst({ where: { id: body.data.brandId, isActive: true }, select: { id: true } })) {
+            return privateJson({ success: false, error: 'Бренд недоступен' }, { status: 400 });
+        }
         const {
             slug,
             name,
@@ -101,6 +104,8 @@ export async function POST(req: NextRequest) {
                 name,
                 category,
                 productCategoryId: body.data.productCategoryId ?? null,
+                brandId: body.data.brandId ?? null,
+                sortOrder: body.data.sortOrder ?? 0,
                 heroTag: heroTag || null,
                 form: form || null,
                 packInfo: packInfo || null,
@@ -129,7 +134,8 @@ export async function POST(req: NextRequest) {
             success: true,
             product,
         });
-    } catch {
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return privateJson({ success: false, error: 'Товар с таким slug уже существует' }, { status: 409 });
         console.error('Ошибка создания товара');
         return privateJson(
             { success: false, error: 'Ошибка сервера' },

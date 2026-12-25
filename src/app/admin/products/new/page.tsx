@@ -8,6 +8,7 @@ import Link from "next/link";
 import { ArrowLeft, Plus, X, Save } from "lucide-react";
 import ImageUploader from "@/components/admin/ImageUploader";
 import CategorySelect from "@/app/admin/category-select";
+import BrandSelect from "../brand-select";
 
 export default function NewProductPage() {
     const router = useRouter();
@@ -15,6 +16,7 @@ export default function NewProductPage() {
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState("");
     const [productCategoryId, setProductCategoryId] = useState<string | null>(null);
+    const [brandId, setBrandId] = useState<string | null>(null);
 
     const [formData, setFormData] = useState({
         slug: "",
@@ -31,6 +33,8 @@ export default function NewProductPage() {
         oldPriceKgs: "",
         priceKgs: "",
         inStock: true,
+        sortOrder: 0,
+        isFeatured: false,
     });
 
     const [shortBenefits, setShortBenefits] = useState<string[]>([""]);
@@ -54,6 +58,7 @@ export default function NewProductPage() {
                 body: JSON.stringify({
                     ...formData,
                     productCategoryId,
+                    brandId,
                     shortBenefits: shortBenefits.filter((b) => b.trim()),
                     forWhom: forWhom.filter((w) => w.trim()).length > 0 ? forWhom.filter((w) => w.trim()) : null,
                     keyNotes: keyNotes.filter((k) => k.trim()).length > 0 ? keyNotes.filter((k) => k.trim()) : null,
@@ -118,6 +123,11 @@ export default function NewProductPage() {
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="bg-white rounded-2xl p-6 space-y-3">
+                        <BrandSelect value={brandId} onChange={setBrandId} />
+                        <label>Порядок сортировки <input type="number" required min="-2147483648" max="2147483647" className="block w-full border p-2" value={formData.sortOrder} onChange={e => setFormData({ ...formData, sortOrder: e.target.valueAsNumber })} /></label>
+                        <label><input type="checkbox" checked={formData.isFeatured} onChange={e => setFormData({ ...formData, isFeatured: e.target.checked })} /> Рекомендуемый товар</label>
+                    </div>
                     <div className="bg-white rounded-2xl p-6 space-y-3">
                         {([['subtitle', 'Краткое описание'], ['composition', 'Состав'], ['seoTitle', 'SEO заголовок'], ['seoDescription', 'SEO описание']] as const).map(([key, label]) => <label key={key} className="block">{label}<textarea maxLength={10000} className="block w-full border p-2" value={formData[key]} onChange={e => setFormData({ ...formData, [key]: e.target.value })} /></label>)}
                         {([['Применение', howToUse, setHowToUse], ['Противопоказания', cautions, setCautions]] as const).map(([label, value, setter]) => <label key={label} className="block">{label} (по одному пункту на строку)<textarea className="block w-full border p-2" value={value.join('\n')} onChange={e => setter(e.target.value.split('\n'))} /></label>)}

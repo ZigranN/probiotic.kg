@@ -1,8 +1,7 @@
 import { seller } from "@/config/seller";
-import type { ProductCategory } from "./types";
 
 export const siteConfig = {
-    brandName: "EnergyMax",
+    brandName: seller.brandName,
     siteName: seller.siteName,
 
     whatsappPhone: seller.whatsappPhone,

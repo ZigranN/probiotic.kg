@@ -13,9 +13,11 @@ import {
 import { seller } from "@/config/seller";
 import { siteConfig } from "@/data/site";
 import { deliverySummary } from "@/lib/delivery-seo";
+import { kyrgyzstanDelivery } from "@/lib/commerce/delivery-rules";
 
 export const metadata: Metadata = {
-    title: "Доставка и оплата | probiotic.kg",
+    title: "Доставка и оплата",
+    alternates: { canonical: "/delivery" },
     description:
         "Условия доставки, самовывоза и оплаты заказов интернет-магазина probiotic.kg в Кыргызстане.",
 };
@@ -51,7 +53,7 @@ export default function DeliveryPage() {
                         </h2>
 
                         <p className="text-sm text-gray-600">
-                            Условия доставки подтверждает менеджер.
+                            Бесплатно при заказе от {kyrgyzstanDelivery.freeShippingThresholdKgs} сом; ниже — самовывоз.
                         </p>
                     </div>
 
@@ -128,8 +130,8 @@ export default function DeliveryPage() {
                                 </h3>
 
                                 <p className="leading-relaxed text-gray-600">
-                                    Возможность, срок и стоимость доставки
-                                    подтверждает менеджер.
+                                    При заказе от {kyrgyzstanDelivery.freeShippingThresholdKgs} сом доставка бесплатная;
+                                    при меньшей сумме доступен самовывоз.
                                 </p>
                             </div>
 
@@ -139,8 +141,8 @@ export default function DeliveryPage() {
                                 </h3>
 
                                 <p className="leading-relaxed text-gray-600">
-                                    Возможность, способ, срок и стоимость доставки
-                                    подтверждает менеджер.
+                                    При заказе от {kyrgyzstanDelivery.freeShippingThresholdKgs} сом доставка бесплатная;
+                                    при меньшей сумме доступен самовывоз.
                                 </p>
                             </div>
 

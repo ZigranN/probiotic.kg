@@ -14,7 +14,8 @@ import {
 import { seller } from "@/config/seller";
 
 export const metadata: Metadata = {
-    title: "О магазине | probiotic.kg",
+    title: "О магазине",
+    alternates: { canonical: "/about" },
     description:
         "Информация об интернет-магазине probiotic.kg, продавце, оформлении заказов и документах на продукцию.",
 };

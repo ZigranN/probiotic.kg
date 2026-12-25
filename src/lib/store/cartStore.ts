@@ -30,15 +30,16 @@ export const useCartStore = create<CartState>()(
         (set, get) => ({
             items: [],
             addItem: (item) => set((state) => {
+                if (!Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 100) return state;
                 const existing = state.items.find((i) => cartItemKey(i) === cartItemKey(item));
                 if (existing) {
-                    return { items: state.items.map((i) => cartItemKey(i) === cartItemKey(item) ? { ...i, quantity: i.quantity + 1 } : i) };
+                    return { items: state.items.map((i) => cartItemKey(i) === cartItemKey(item) ? { ...item, quantity: Math.min(100, i.quantity + item.quantity) } : i) };
                 }
-                return { items: [...state.items, { ...item, quantity: 1 }] };
+                return { items: [...state.items, item] };
             }),
             removeItem: (slug) => set((state) => ({ items: state.items.filter((i) => cartItemKey(i) !== slug) })),
             updateQty: (slug, delta) => set((state) => ({
-                items: state.items.map((i) => cartItemKey(i) === slug ? { ...i, quantity: Math.max(1, i.quantity + delta) } : i)
+                items: state.items.map((i) => cartItemKey(i) === slug && Number.isSafeInteger(delta) ? { ...i, quantity: Math.min(100, Math.max(1, i.quantity + delta)) } : i)
             })),
             refreshImages: (items) => set((state) => ({
                 items: state.items.map((item) => {

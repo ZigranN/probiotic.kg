@@ -16,6 +16,7 @@ import {
 import { seller } from "@/config/seller";
 import { cartItemKey, useCartStore } from "@/lib/store/cartStore";
 import { deliverySummary } from "@/lib/delivery-seo";
+import { deliveryMethods, kyrgyzstanDelivery } from "@/lib/commerce/delivery-rules";
 
 export default function CartPage() {
     const cart = useCartStore((state) => state.items);
@@ -28,17 +29,20 @@ export default function CartPage() {
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
     const [city, setCity] = useState("");
+    const [country, setCountry] = useState("KG");
     const [address, setAddress] = useState("");
     const [delivery, setDelivery] = useState("pickup");
     const [comment, setComment] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [acceptedTerms, setAcceptedTerms] = useState(false);
+    const freeDelivery = country === "KG" && deliveryMethods(country, [totalPrice]).includes("FREE_DELIVERY");
+    const selectedDelivery = country === "KG" && !freeDelivery ? "pickup" : delivery;
 
     const handleCheckout = async () => {
         const trimmedName = name.trim();
         const trimmedPhone = phone.trim();
 
-        if (!trimmedName || trimmedPhone.replace(/\D/g, "").length < 7 || !city.trim() || (delivery === "delivery" && !address.trim())) {
+        if (!trimmedName || trimmedPhone.replace(/\D/g, "").length < 7 || !city.trim() || (selectedDelivery === "delivery" && !address.trim())) {
             alert("Укажите имя, корректный телефон, город и адрес доставки при необходимости");
             return;
         }
@@ -74,6 +78,10 @@ export default function CartPage() {
             useCartStore.getState().refreshImages(result.items);
             const changed = result.items.some((item, index) => item.price !== cart[index].price);
             if (changed && !window.confirm(`Цены изменились. Актуальная сумма: ${result.total} сом. Продолжить?`)) return;
+            if (country === "KG" && selectedDelivery === "delivery" && !deliveryMethods(country, [result.total]).includes("FREE_DELIVERY")) {
+                alert(`Актуальная сумма ниже ${kyrgyzstanDelivery.freeShippingThresholdKgs} сом. Для заказа по Кыргызстану доступен самовывоз.`);
+                return;
+            }
             let message = `*Заявка на заказ*\n`;
             message += `*Клиент:* ${trimmedName}\n`;
             message += `*Телефон:* ${trimmedPhone}\n\n`;
@@ -84,7 +92,7 @@ export default function CartPage() {
                 message += `• ${item.name}${item.sku ? ` (SKU: ${item.sku})` : ""} — ${item.quantity} шт. × ${item.price} сом = ${itemTotal} сом\n`;
             });
 
-            message += `\n*Ориентировочная стоимость товаров:* ${result.total} сом\nГород: ${city.trim()}\nСпособ получения: ${delivery === "delivery" ? `Доставка, ${address.trim()}` : "Самовывоз"}\nКомментарий: ${comment.trim() || "—"}`;
+            message += `\n*Ориентировочная стоимость товаров:* ${result.total} сом\nСтрана: ${country === "KG" ? "Кыргызстан" : "За пределами Кыргызстана"}\nГород: ${city.trim()}\nСпособ получения: ${selectedDelivery === "delivery" ? `Доставка, ${address.trim()}` : "Самовывоз"}\nКомментарий: ${comment.trim() || "—"}`;
             message += "\n\nНаличие, стоимость доставки и окончательная цена требуют подтверждения менеджера.";
 
             const whatsappUrl = `https://wa.me/${seller.whatsappPhone}?text=${encodeURIComponent(
@@ -250,7 +258,7 @@ export default function CartPage() {
                                 <div className="flex justify-between gap-4 text-white/60">
                                     <span>Доставка</span>
                                     <span className="text-right font-bold text-[#21AA57]">
-                                        Уточнит менеджер
+                                        {country !== "KG" ? "Уточнит менеджер" : selectedDelivery === "pickup" ? "Самовывоз" : "Бесплатно"}
                                     </span>
                                 </div>
 
@@ -308,15 +316,20 @@ export default function CartPage() {
                                     />
                                 </div>
 
+                                <label className="block text-sm">Страна
+                                    <select value={country} onChange={(event) => { setCountry(event.target.value); setDelivery(event.target.value === "KG" ? "pickup" : "delivery"); }} className="mt-2 w-full rounded-2xl bg-[#29380E] px-6 py-4 border border-white/10">
+                                        <option value="KG">Кыргызстан</option><option value="OTHER">Другая страна</option>
+                                    </select>
+                                </label>
                                 <label className="block text-sm">Город
                                     <input value={city} onChange={(event) => setCity(event.target.value)} autoComplete="address-level2" className="mt-2 w-full rounded-2xl border border-white/10 bg-white/5 px-6 py-4" />
                                 </label>
                                 <label className="block text-sm">Способ получения
-                                    <select value={delivery} onChange={(event) => setDelivery(event.target.value)} className="mt-2 w-full rounded-2xl bg-[#29380E] px-6 py-4 border border-white/10">
-                                        <option value="pickup">Самовывоз</option><option value="delivery">Доставка</option>
+                                    <select value={selectedDelivery} onChange={(event) => setDelivery(event.target.value)} className="mt-2 w-full rounded-2xl bg-[#29380E] px-6 py-4 border border-white/10">
+                                        {country === "KG" && <option value="pickup">Самовывоз</option>}{(country !== "KG" || freeDelivery) && <option value="delivery">{country === "KG" ? "Бесплатная доставка" : "Доставка по согласованию"}</option>}
                                     </select>
                                 </label>
-                                {delivery === "delivery" && <label className="block text-sm">Адрес доставки
+                                {selectedDelivery === "delivery" && <label className="block text-sm">Адрес доставки
                                     <input value={address} onChange={(event) => setAddress(event.target.value)} autoComplete="street-address" className="mt-2 w-full rounded-2xl border border-white/10 bg-white/5 px-6 py-4" />
                                 </label>}
                                 <label className="block text-sm">Комментарий (необязательно)
@@ -362,7 +375,7 @@ export default function CartPage() {
                                 <button
                                     type="button"
                                     onClick={handleCheckout}
-                                    disabled={!acceptedTerms || !name.trim() || !phone.trim() || !city.trim() || (delivery === "delivery" && !address.trim())}
+                                    disabled={isSubmitting || !acceptedTerms || !name.trim() || !phone.trim() || !city.trim() || (selectedDelivery === "delivery" && !address.trim())}
                                     className="mt-6 flex w-full items-center justify-center gap-3 rounded-2xl bg-[#21AA57] py-5 text-lg font-black tracking-tighter text-white uppercase shadow-xl shadow-[#21AA57]/20 transition-all hover:bg-[#1d914a] disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     {isSubmitting

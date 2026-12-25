@@ -6,6 +6,8 @@ export type CommerceVariant = {
     id: string;
     sku: string;
     name: string;
+    unitLabel: string;
+    unitsPerPack: number;
     priceKgs: number;
     availability: "IN_STOCK" | "OUT_OF_STOCK" | "PREORDER";
     isDefault: boolean;
@@ -15,11 +17,11 @@ export type CommerceVariant = {
 const select = {
     id: true, slug: true, name: true, description: true, images: true,
     category: true, productCategory: { select: { id: true, name: true, isActive: true } }, heroTag: true, packInfo: true, subtitle: true, composition: true,
-    shortBenefits: true, howToUse: true, cautions: true, seoTitle: true, seoDescription: true, relatedSlugs: true,
+    shortBenefits: true, howToUse: true, cautions: true, faq: true, seoTitle: true, seoDescription: true, relatedSlugs: true,
     priceKgs: true, oldPriceKgs: true, inStock: true, isActive: true,
     saleVariants: {
         orderBy: { sortOrder: "asc" as const },
-        select: { id: true, sku: true, name: true, priceKgs: true, availability: true, isDefault: true, kind: true, isActive: true },
+        select: { id: true, sku: true, name: true, unitLabel: true, unitsPerPack: true, priceKgs: true, availability: true, isDefault: true, kind: true, isActive: true },
     },
 } as const;
 
@@ -46,12 +48,19 @@ function present(row: Row) {
     const availableVariants = pricedVariants.filter((variant) => variant.availability === "IN_STOCK");
     const strings = (value: unknown, fallback: string[] | undefined) => Array.isArray(value)
         ? value.filter((item): item is string => typeof item === "string") : fallback;
+    const faq = Array.isArray(row.faq) ? row.faq.flatMap((item) => {
+        if (item && typeof item === "object" && !Array.isArray(item)
+            && typeof item.question === "string" && typeof item.answer === "string") {
+            return [{ question: item.question, answer: item.answer }];
+        }
+        return [];
+    }) : [];
     const merged = { ...content, name: row.name, description: row.description,
         subtitle: row.subtitle ?? content.subtitle, composition: row.composition ?? content.composition,
         shortBenefits: strings(row.shortBenefits, content.shortBenefits) ?? [],
         howToUse: strings(row.howToUse, content.howToUse), cautions: strings(row.cautions, content.cautions),
         relatedSlugs: strings(row.relatedSlugs, content.relatedSlugs),
-        seoTitle: row.seoTitle ?? content.seoTitle, seoDescription: row.seoDescription ?? content.seoDescription,
+        seoTitle: row.seoTitle ?? content.seoTitle, seoDescription: row.seoDescription ?? content.seoDescription, faq,
         images: Array.isArray(row.images) ? images : content.images };
     return { ...row, name: row.name, description: row.description,
         images: merged.images, content: merged,
@@ -59,6 +68,7 @@ function present(row: Row) {
         variants, displayPrice: (availableVariants.length ? availableVariants : pricedVariants).length
             ? Math.min(...(availableVariants.length ? availableVariants : pricedVariants).map((variant) => variant.priceKgs))
             : row.saleVariants.length ? 0 : row.priceKgs,
+        priceVaries: new Set((availableVariants.length ? availableVariants : pricedVariants).map((variant) => variant.priceKgs)).size > 1,
         available: row.inStock && (row.saleVariants.length === 0 ? row.priceKgs > 0 : availableVariants.length > 0),
     };
 }

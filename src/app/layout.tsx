@@ -43,10 +43,10 @@ export const metadata: Metadata = {
 
     title: {
         default:
-            "Максилин в Кыргызстане — probiotic.kg",
+            "MAXILIN — Максилин в Кыргызстане",
 
         template:
-            "%s | probiotic.kg",
+            "%s | MAXILIN",
     },
 
     // --------------------------------------
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     // --------------------------------------
 
     description:
-        "Максилин и продукция EnergyMax в Кыргызстане. Жидкий Максилин, сухой Максилин и Максилин Триллион. Информация о пробиотиках, штамме Lactobacillus acidophilus 2585, кишечнике, микробиоте, документах, заказе и доставке.",
+        "MAXILIN — Максилин и продукция EnergyMax в Кыргызстане. Каталог, цены и заказ через сайт или WhatsApp. Условия доставки согласуются с менеджером.",
 
     applicationName:
     seller.siteName,
@@ -81,14 +81,6 @@ export const metadata: Metadata = {
     referrer:
         "origin-when-cross-origin",
 
-    // --------------------------------------
-    // CANONICAL
-    // --------------------------------------
-
-    alternates: {
-        canonical:
-            "/",
-    },
 
     // --------------------------------------
     // OPEN GRAPH
@@ -108,7 +100,7 @@ export const metadata: Metadata = {
         seller.siteName,
 
         title:
-            "Максилин в Кыргызстане — probiotic.kg",
+            "MAXILIN — Максилин в Кыргызстане",
 
         description:
             "Жидкий Максилин, сухой Максилин и Максилин Триллион. Пробиотики, штамм 2585, микробиота кишечника, документы, заказ и доставка.",
@@ -119,7 +111,7 @@ export const metadata: Metadata = {
                     "/images/logo-main.webp",
 
                 alt:
-                    "probiotic.kg — Максилин и продукция EnergyMax",
+                    "MAXILIN — Максилин и продукция EnergyMax",
             },
         ],
     },
@@ -133,7 +125,7 @@ export const metadata: Metadata = {
             "summary_large_image",
 
         title:
-            "Максилин в Кыргызстане — probiotic.kg",
+            "MAXILIN — Максилин в Кыргызстане",
 
         description:
             "Жидкий, сухой и Максилин Триллион. Информация о пробиотиках, штамме 2585, кишечнике и микробиоте.",
@@ -440,14 +432,16 @@ function SiteStructuredData() {
                     `${baseUrl}/#website`,
 
                 url:
-                baseUrl,
+                `${baseUrl}/`,
 
                 name:
-                    "probiotic.kg",
+                    seller.siteName,
 
                 alternateName: [
-                    "Probiotic KG",
+                    "MAXILIN",
+                    "Максилин",
                     "Максилин Кыргызстан",
+                    "probiotic.kg",
                 ],
 
                 description:

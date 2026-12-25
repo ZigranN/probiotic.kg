@@ -1,5 +1,6 @@
 export const seller = {
-    siteName: "probiotic.kg",
+    siteName: "MAXILIN — Максилин",
+    brandName: "MAXILIN",
     siteUrl: "https://www.probiotic.kg",
 
     legalName: "ИП Мамытова Н.Т.",

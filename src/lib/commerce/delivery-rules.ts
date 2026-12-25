@@ -11,7 +11,7 @@ export const kyrgyzstanDelivery: DeliverySettings = {
 };
 export const cisCarrierUrl = 'https://ponyexpress.ru/';
 
-export function deliveryMethods(countryCode: string, prices: readonly number[], settings: DeliverySettings = kyrgyzstanDelivery) {
+export function deliveryMethods(countryCode: string, prices: readonly number[], settings: DeliverySettings = kyrgyzstanDelivery): readonly ('PICKUP' | 'FREE_DELIVERY' | 'MANAGER')[] {
   if (prices.some(price => !Number.isSafeInteger(price) || price < 0)) throw new Error('Некорректная стоимость корзины');
   const total = prices.reduce((sum, price) => sum + price, 0);
   if (!Number.isSafeInteger(total)) throw new Error('Слишком большая стоимость корзины');

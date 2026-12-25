@@ -68,8 +68,8 @@ export default function Header() {
         <>
             <header className={`sticky top-0 ${isMenuOpen ? "z-[80]" : "z-50"} border-b border-[#d7e0d7] bg-white shadow-sm`}>
                 <div className="container mx-auto flex min-h-[70px] items-center justify-between gap-3 px-4 md:px-6">
-                    <Link href="/" aria-label="probiotic.kg — главная" onClick={closeMenu} className="shrink-0">
-                        <Image src="/images/logo-main.webp" alt="probiotic.kg — Максилин и продукция EnergyMax" width={130} height={36} priority className="h-auto w-[115px]" />
+                    <Link href="/" aria-label={`${seller.siteName} — главная`} onClick={closeMenu} className="shrink-0">
+                        <Image src="/images/logo-main.webp" alt={`${seller.siteName} — продукция EnergyMax`} width={130} height={36} priority className="h-auto w-[115px]" />
                     </Link>
                     <nav aria-label="Основная навигация" className="hidden items-center gap-1 xl:flex">
                         <Link href="/" onClick={closeMenu} className="rounded-lg px-2 py-3 text-xs font-bold text-[#123D32] hover:bg-[#F4F6EF]">Главная</Link>

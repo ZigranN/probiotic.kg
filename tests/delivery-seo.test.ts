@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
-import { productOffer } from "../src/lib/delivery-seo";
+import { deliverySummary, productOffer } from "../src/lib/delivery-seo";
 
 const findMany = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/prisma", () => ({ prisma: { product: { findMany } } }));
 
 describe("delivery SEO", () => {
+    it("describes the threshold and international delivery consistently", () => {
+        expect(deliverySummary).toContain("от 5000 сом");
+        expect(deliverySummary).toContain("при меньшей сумме доступен самовывоз");
+        expect(deliverySummary).toContain("За пределами Кыргызстана бесплатная доставка не предоставляется");
+    });
     it("uses the selected variant rather than another available variant", () => {
         const offer = productOffer({ inStock: true, priceKgs: 100, variants: [
             { sku: "default", priceKgs: 200, availability: "OUT_OF_STOCK", isDefault: true },

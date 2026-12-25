@@ -33,7 +33,7 @@ export const metadata: Metadata = {
         "Как работает Максилин и штамм Lactobacillus acidophilus 2585",
 
     description:
-        "Как пробиотические микроорганизмы проходят пищеварительный тракт, что означает штамм Lactobacillus acidophilus 2585 и какое место пробиотик занимает в поддержке микробиоты кишечника.",
+        "Пробиотические микроорганизмы и пищеварительный тракт, штамм Lactobacillus acidophilus 2585 и вопросы о пробиотиках и микробиоте кишечника.",
 
     alternates: {
         canonical:
@@ -273,13 +273,13 @@ export default function MaxilinHowItWorksPage() {
                                         <div>
                                             <h3 className="text-xl font-black text-[#29380E] md:text-2xl">
                                                 {
-                                                    item.title
+                                                    item.step === "03" ? "Кишечная среда" : item.title
                                                 }
                                             </h3>
 
                                             <p className="mt-3 max-w-3xl text-sm leading-7 text-[#29380E]/60 md:text-base">
                                                 {
-                                                    item.text
+                                                    item.step === "03" ? "Lactobacillus acidophilus относится к молочнокислым бактериям. Действие конкретного продукта на микробиоту необходимо оценивать по исследованиям этого продукта." : item.text
                                                 }
                                             </p>
                                         </div>
@@ -345,7 +345,7 @@ export default function MaxilinHowItWorksPage() {
                             <InfoCard
                                 icon={HeartPulse}
                                 title="Микробиота"
-                                text="Пробиотик рассматривается как один из элементов общего подхода к поддержке нормальной микробиоты кишечника."
+                                text="Действие пробиотика на микробиоту зависит от продукта и требует подтверждения исследованиями."
                             />
                         </div>
                     </div>

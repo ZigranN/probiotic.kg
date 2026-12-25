@@ -4,7 +4,8 @@ import Link from "next/link";
 import { seller } from "@/config/seller";
 
 export const metadata: Metadata = {
-    title: "Политика конфиденциальности | probiotic.kg",
+    title: "Политика конфиденциальности",
+    alternates: { canonical: "/policy" },
     description:
         "Порядок сбора, использования и защиты персональных данных пользователей интернет-магазина probiotic.kg.",
 };

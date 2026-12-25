@@ -13,6 +13,8 @@ export const productSchema = z.object({
     name: text.max(500),
     category: z.enum(['PROBIOTIC', 'CANDLES', 'ACTIVES']),
     productCategoryId: z.string().trim().min(1).max(200).nullable().optional(),
+    brandId: z.string().trim().min(1).max(200).nullable().optional(),
+    sortOrder: z.number().int().min(-2147483648).max(2147483647).optional(),
     heroTag: optionalText,
     form: optionalText,
     packInfo: optionalText,

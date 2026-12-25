@@ -28,7 +28,6 @@ import {
     maxilinHowItWorks,
     maxilinScience,
     scienceMilestones,
-    superProbiotic50,
     type MaxilinFormId,
 } from "@/data/maxilin";
 
@@ -652,7 +651,7 @@ export default function MaxilinPage() {
                             <div className="relative min-h-[390px] bg-white/5">
                                 <Image
                                     src="/images/superprobiotic.jpeg"
-                                    alt="Максилин Триллион SuperProbiotic — 50 саше"
+                                    alt="Максилин Триллион SuperProbiotic"
                                     fill
                                     sizes="(max-width: 1024px) 100vw, 50vw"
                                     className="object-contain p-8"
@@ -682,88 +681,8 @@ export default function MaxilinPage() {
                                 </h2>
 
                                 <p className="text-sm leading-7 text-white/65">
-                                    {
-                                        superProbiotic50.note
-                                    }
+                                    Состав, количество и условия приобретения уточняйте по маркировке конкретного товара и в каталоге.
                                 </p>
-
-                                {/* NUMBERS */}
-
-                                <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                                    <FactCard
-                                        value="1"
-                                        label="штамм"
-                                    />
-
-                                    <FactCard
-                                        value="20 млрд"
-                                        label="CFU / саше"
-                                    />
-
-                                    <FactCard
-                                        value="50"
-                                        label="саше"
-                                    />
-
-                                    <FactCard
-                                        value="1 трлн"
-                                        label="CFU / упаковка"
-                                    />
-                                </div>
-
-                                {/* CALCULATION */}
-
-                                <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
-                                    <p className="text-[10px] font-black tracking-widest text-white/40 uppercase">
-                                        Расчёт
-                                    </p>
-
-                                    <p className="mt-2 text-lg font-black text-[#21AA57]">
-                                        {
-                                            superProbiotic50.calculation
-                                        }
-                                    </p>
-                                </div>
-
-                                {/* DETAILS */}
-
-                                <div className="mt-6 space-y-3 text-sm leading-6 text-white/65">
-                                    <p>
-                                        <strong className="text-white">
-                                            Штамм:
-                                        </strong>{" "}
-                                        {
-                                            superProbiotic50.strain
-                                        }
-                                    </p>
-
-                                    <p>
-                                        <strong className="text-white">
-                                            Основа:
-                                        </strong>{" "}
-                                        {
-                                            superProbiotic50.base
-                                        }
-                                    </p>
-
-                                    <p>
-                                        <strong className="text-white">
-                                            Производство:
-                                        </strong>{" "}
-                                        {
-                                            superProbiotic50.production
-                                        }
-                                    </p>
-
-                                    <p>
-                                        <strong className="text-white">
-                                            Цена:
-                                        </strong>{" "}
-                                        <span className="font-black text-[#21AA57]">
-                                            7 800 сом
-                                        </span>
-                                    </p>
-                                </div>
 
                                 <Link
                                     href="/maxilin/superprobiotic"
@@ -835,15 +754,11 @@ export default function MaxilinPage() {
 
                                         <div>
                                             <h3 className="font-black text-[#29380E]">
-                                                {
-                                                    item.title
-                                                }
+                                                {item.step === "03" ? "Кишечная среда" : item.title}
                                             </h3>
 
                                             <p className="mt-2 text-sm leading-7 text-[#29380E]/60">
-                                                {
-                                                    item.text
-                                                }
+                                                {item.step === "03" ? "Lactobacillus acidophilus относится к молочнокислым бактериям. Действие конкретного продукта на микробиоту необходимо оценивать по исследованиям этого продукта." : item.text}
                                             </p>
                                         </div>
                                     </article>

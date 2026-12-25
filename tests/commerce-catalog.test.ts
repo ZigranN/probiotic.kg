@@ -31,11 +31,11 @@ describe('offline commerce catalog', () => {
     expect(validateArgumentBundle([{ sku: 'OTHER', quantity: 4 }])).toBe(false);
   });
   it('calculates delivery over the whole basket at the threshold', () => {
-    expect(deliveryMethods('KG', [4999])).not.toContain('FREE_DELIVERY');
-    expect(deliveryMethods('KG', [5000])).toContain('FREE_DELIVERY');
-    expect(deliveryMethods('KG', [5001])).toContain('FREE_DELIVERY');
+    expect(deliveryMethods('KG', [4999])).toEqual(['PICKUP']);
+    expect(deliveryMethods('KG', [5000])).toEqual(['PICKUP', 'FREE_DELIVERY']);
+    expect(deliveryMethods('KG', [5001])).toEqual(['PICKUP', 'FREE_DELIVERY']);
     expect(deliveryMethods('KG', [2800, 2200])).toContain('FREE_DELIVERY');
-    expect(deliveryMethods('RU', [99999])).not.toContain('FREE_DELIVERY');
+    for (const total of [4999, 5000, 5001, 99999]) expect(deliveryMethods('RU', [total])).toEqual(['MANAGER']);
   });
   it('preserves legacy cards and does not overwrite existing variants', () => {
     expect(Object.keys(legacyFlavors)).toHaveLength(4);

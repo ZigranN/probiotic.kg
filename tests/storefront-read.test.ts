@@ -46,4 +46,10 @@ describe("public commerce reads", () => {
         db.findUnique.mockResolvedValueOnce({ ...row, composition: 'New composition', howToUse: ['Instruction'] });
         expect((await readCommerceProduct(row.slug))?.content).toMatchObject({ composition: 'New composition', howToUse: ['Instruction'] });
     });
+    it("uses database FAQ without reviving static FAQ and retains cautions", async () => {
+        const known = { ...row, slug: 'maxilin-liquid', cautions: ['Противопоказание'], faq: [{ question: 'Вопрос', answer: 'Ответ' }, { question: 1 }] };
+        db.findUnique.mockResolvedValueOnce(known).mockResolvedValueOnce({ ...known, faq: null });
+        expect((await readCommerceProduct(known.slug))?.content).toMatchObject({ cautions: ['Противопоказание'], faq: [{ question: 'Вопрос', answer: 'Ответ' }] });
+        expect((await readCommerceProduct(known.slug))?.content.faq).toEqual([]);
+    });
 });

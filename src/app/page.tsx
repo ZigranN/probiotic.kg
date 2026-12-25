@@ -40,11 +40,11 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
     title: {
         absolute:
-            "Максилин, L-Аргинин и EnergyMax в Кыргызстане | probiotic.kg",
+            "MAXILIN (Максилин) — купить пробиотики в Кыргызстане",
     },
 
     description:
-        "Максилин в Кыргызстане: жидкий кисломолочный Максилин, сухой Максилин, Максилин Триллион 50 саше, L-Аргинин L-Arginine и продукция EnergyMax. Информация о пробиотиках, кишечнике, микробиоте, штамме 2585, ценах, заказе и доставке.",
+        "MAXILIN Superprobiotics, жидкий и сухой Максилин, L-Аргинин EnergyMax. Каталог, цены и заказ через сайт или WhatsApp. Отправка в страны СНГ по согласованию.",
 
     alternates: {
         canonical: "/",
@@ -59,10 +59,10 @@ export const metadata: Metadata = {
         seller.siteName,
 
         title:
-            "Максилин и EnergyMax в Кыргызстане",
+            "MAXILIN (Максилин) — купить пробиотики в Кыргызстане",
 
         description:
-            "Жидкий и сухой Максилин, Максилин Триллион, L-Аргинин EnergyMax, информация о кишечнике и микробиоте.",
+            "MAXILIN Superprobiotics, жидкий и сухой Максилин, L-Аргинин EnergyMax. Каталог, цены и заказ через сайт или WhatsApp. Отправка в страны СНГ по согласованию.",
 
         url: "/",
 
@@ -71,13 +71,15 @@ export const metadata: Metadata = {
                 url: new URL("/images/logo-main.webp", seller.siteUrl).toString(),
 
                 alt:
-                    "Максилин и продукция EnergyMax в Кыргызстане",
+                    "MAXILIN — Максилин и продукция EnergyMax в Кыргызстане",
             },
         ],
     },
 
     twitter: {
         card: "summary_large_image",
+        title: "MAXILIN (Максилин) — купить пробиотики в Кыргызстане",
+        description: "MAXILIN Superprobiotics, жидкий и сухой Максилин, L-Аргинин EnergyMax. Каталог, цены и заказ через сайт или WhatsApp. Отправка в страны СНГ по согласованию.",
         images: [new URL("/images/logo-main.webp", seller.siteUrl).toString()],
     },
 
@@ -188,7 +190,7 @@ function HomeStructuredData({ featuredProducts }: { featuredProducts: Awaited<Re
         baseUrl,
 
         name:
-            "Максилин, L-Аргинин и продукция EnergyMax в Кыргызстане",
+            "MAXILIN — Максилин и продукция EnergyMax",
 
         description:
             "Каталог и информационный ресурс о Максилине, L-Аргинине и продукции EnergyMax.",
@@ -268,7 +270,7 @@ function HomeStructuredData({ featuredProducts }: { featuredProducts: Awaited<Re
             "ItemList",
 
         name:
-            "Продукция EnergyMax на probiotic.kg",
+            "Продукция EnergyMax на MAXILIN — Максилин",
 
         itemListElement:
             featuredProducts.map(
@@ -397,7 +399,7 @@ export default async function HomePage() {
                             </div>
 
                             <h1 className="max-w-3xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-                                Здоровье начинается изнутри
+                                MAXILIN — Максилин и продукция EnergyMax
                             </h1>
 
                             <p className="mt-6 max-w-xl text-base leading-7 text-[#40564a] md:text-lg">

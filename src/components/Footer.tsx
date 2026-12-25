@@ -27,7 +27,7 @@ export default function Footer() {
                         />
 
                         <p className="mb-4 text-xs leading-relaxed text-white/70">
-                            Интернет-магазин продукции EnergyMax в Кыргызской
+                            Интернет-магазин MAXILIN — Максилин и продукции EnergyMax в Кыргызской
                             Республике.
                         </p>
 

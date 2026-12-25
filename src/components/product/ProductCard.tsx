@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { firstProductImage, type CartProduct } from "./product-types";
 
-export default function ProductCard({ product }: { product: CartProduct & { description: string; oldPriceKgs: number | null; available: boolean } }) {
+export default function ProductCard({ product }: { product: CartProduct & { description: string; oldPriceKgs: number | null; available: boolean; priceVaries?: boolean } }) {
     const image = firstProductImage(product.images);
 
     return (
@@ -52,7 +52,7 @@ export default function ProductCard({ product }: { product: CartProduct & { desc
                             </span>
                         )}
                         <span className="text-base font-bold text-[#123D32] sm:text-xl">
-                            {product.priceKgs > 0 ? <>от {product.priceKgs.toLocaleString("ru-RU")} <span className="text-xs">сом</span></> : "Цена уточняется"}
+                            {product.priceKgs > 0 ? <>{product.priceVaries ? "от " : ""}{product.priceKgs.toLocaleString("ru-RU")} <span className="text-xs">сом</span></> : "Цена уточняется"}
                         </span>
                     </div>
 

@@ -1,0 +1,9 @@
+{
+  "purpose": "Только тестовые цены; идентичность упаковок и наличие требуют подтверждения, данные не предназначены для seed.",
+  "products": [
+    { "product": "Жидкий MAXILIN", "unit": "бутылка", "packages": [{ "units": 1, "priceKgs": 650 }, { "units": 10, "priceKgs": 6500 }] },
+    { "product": "Сухой кисломолочный MAXILIN", "unit": "саше", "packages": [{ "units": 1, "priceKgs": 350 }, { "units": 10, "priceKgs": 2750, "confirmationRequired": true }, { "units": 20, "priceKgs": 5525 }, { "units": 40, "priceKgs": 10625 }] },
+    { "product": "Shanghai MAXILIN", "packaging": "мягкая", "unit": "саше", "packages": [{ "units": 1, "priceKgs": 200 }, { "units": 50, "priceKgs": 6375 }] },
+    { "product": "Shanghai MAXILIN", "packaging": "твёрдая", "unit": "саше", "packages": [{ "units": 1, "priceKgs": 200 }, { "units": 50, "priceKgs": 7225 }] }
+  ]
+}

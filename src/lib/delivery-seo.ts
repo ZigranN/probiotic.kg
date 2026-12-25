@@ -1,4 +1,6 @@
-export const deliverySummary = "Возможность и условия доставки подтверждает менеджер.";
+import { kyrgyzstanDelivery } from "./commerce/delivery-rules";
+
+export const deliverySummary = `По Кыргызстану доставка бесплатная при заказе от ${kyrgyzstanDelivery.freeShippingThresholdKgs} сом; при меньшей сумме доступен самовывоз. За пределами Кыргызстана бесплатная доставка не предоставляется, условия согласуются с менеджером.`;
 
 type OfferCommerce = {
     inStock: boolean;

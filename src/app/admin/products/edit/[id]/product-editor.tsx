@@ -6,9 +6,12 @@ import Link from 'next/link';
 import ImageUploader from '@/components/admin/ImageUploader';
 import type { Prisma } from '@prisma/client';
 import CategorySelect from '@/app/admin/category-select';
+import BrandSelect from '../../brand-select';
 
-type Variant = { id?: string; name: string; sku: string; unitLabel: string; unitsPerPack: number; priceKgs: number; availability: 'IN_STOCK' | 'OUT_OF_STOCK' | 'PREORDER'; isActive: boolean };
-type Product = { id: string; name: string; slug: string; productCategoryId: string | null; description: string; subtitle: string | null; composition: string | null; seoTitle: string | null; seoDescription: string | null; shortBenefits: Prisma.JsonValue; howToUse: Prisma.JsonValue; cautions: Prisma.JsonValue; relatedSlugs: Prisma.JsonValue; priceKgs: number; oldPriceKgs: number | null; inStock: boolean; isActive: boolean; isFeatured: boolean; images: Prisma.JsonValue; saleVariants: Variant[] };
+type Variant = { id?: string; name: string; sku: string; unitLabel: string; unitsPerPack: number; priceKgs: number; availability: 'IN_STOCK' | 'OUT_OF_STOCK' | 'PREORDER'; isActive: boolean; flavor: string | null; packagingType: string | null; isDefault: boolean; sortOrder: number };
+type Product = { id: string; name: string; slug: string; productCategoryId: string | null; brandId: string | null; sortOrder: number; form: string | null; description: string; subtitle: string | null; composition: string | null; seoTitle: string | null; seoDescription: string | null; shortBenefits: Prisma.JsonValue; howToUse: Prisma.JsonValue; cautions: Prisma.JsonValue; relatedSlugs: Prisma.JsonValue; priceKgs: number; oldPriceKgs: number | null; inStock: boolean; isActive: boolean; isFeatured: boolean; images: Prisma.JsonValue; saleVariants: Variant[] };
+
+const emptyVariant: Variant = { name: '', sku: '', unitLabel: '', unitsPerPack: 1, priceKgs: 1, availability: 'OUT_OF_STOCK', isActive: false, flavor: null, packagingType: null, isDefault: false, sortOrder: 0 };
 
 const contentFields = [
     ['subtitle', 'Краткое описание', false], ['composition', 'Состав', false],
@@ -29,7 +32,7 @@ export default function ProductEditor({ product }: { product: Product }) {
     }) : []);
     const [imagesChanged, setImagesChanged] = useState(false);
     const [contentEdits, setContentEdits] = useState<Record<string, string>>({});
-    const [variant, setVariant] = useState<Variant>({ name: '', sku: '', unitLabel: '', unitsPerPack: 1, priceKgs: 1, availability: 'OUT_OF_STOCK', isActive: false });
+    const [variant, setVariant] = useState<Variant>(emptyVariant);
     async function saveProduct(event: React.FormEvent) {
         event.preventDefault();
         if (product.isActive && !data.isActive && !window.confirm('Скрыть товар? История заказов сохранится.')) return;
@@ -37,8 +40,8 @@ export default function ProductEditor({ product }: { product: Product }) {
         const { name, slug, description, priceKgs, oldPriceKgs, inStock, isActive, isFeatured } = data;
         try {
             const content = Object.fromEntries(contentFields.filter(([key]) => key in contentEdits).map(([key, , list]) => [key, list ? contentEdits[key].split('\n').map(s => s.trim()).filter(Boolean) : contentEdits[key]]));
-            const response = await fetch(`/api/admin/products/${product.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, slug, description, priceKgs, oldPriceKgs, inStock, isActive, isFeatured, productCategoryId: data.productCategoryId, ...content, ...(imagesChanged ? { images } : {}) }) });
-            if (!response.ok) throw new Error();
+            const response = await fetch(`/api/admin/products/${product.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, slug, description, priceKgs, oldPriceKgs, inStock, isActive, isFeatured, productCategoryId: data.productCategoryId, brandId: data.brandId, sortOrder: data.sortOrder, form: data.form, ...content, ...(imagesChanged ? { images } : {}) }) });
+            if (!response.ok) { const result = await response.json(); setError(result.error || 'Не удалось сохранить товар'); return; }
             router.push('/admin/products'); router.refresh();
         } catch { setError('Не удалось сохранить товар'); }
     }
@@ -60,6 +63,9 @@ export default function ProductEditor({ product }: { product: Product }) {
             <label>Название <input required className="block w-full border p-2" value={data.name} onChange={e => setData({ ...data, name: e.target.value })} /></label>
             <label>Slug <input required className="block w-full border p-2" value={data.slug} onChange={e => setData({ ...data, slug: e.target.value })} /></label>
             <CategorySelect value={data.productCategoryId} onChange={productCategoryId => setData({ ...data, productCategoryId })} />
+            <BrandSelect value={data.brandId} onChange={brandId => setData({ ...data, brandId })} />
+            <label>Форма выпуска <input maxLength={10000} className="block w-full border p-2" value={data.form ?? ''} onChange={e => setData({ ...data, form: e.target.value || null })} /></label>
+            <label>Порядок сортировки <input type="number" required min="-2147483648" max="2147483647" className="block w-full border p-2" value={data.sortOrder} onChange={e => setData({ ...data, sortOrder: e.target.valueAsNumber })} /></label>
             <label>Описание <textarea required className="block w-full border p-2" value={data.description} onChange={e => setData({ ...data, description: e.target.value })} /></label>
             {contentFields.map(([key, label, list]) => {
                 const original = product[key];
@@ -83,12 +89,16 @@ export default function ProductEditor({ product }: { product: Product }) {
                 <label>Название <input required className="block w-full border p-2" value={variant.name} onChange={e => setVariant({ ...variant, name: e.target.value })} /></label>
                 <label>SKU <input required className="block w-full border p-2" value={variant.sku} onChange={e => setVariant({ ...variant, sku: e.target.value })} /></label>
                 <label>Единица <input required className="block w-full border p-2" value={variant.unitLabel} onChange={e => setVariant({ ...variant, unitLabel: e.target.value })} /></label>
+                <label>Вкус <input maxLength={200} className="block w-full border p-2" value={variant.flavor ?? ''} onChange={e => setVariant({ ...variant, flavor: e.target.value || null })} /></label>
+                <label>Тип упаковки <input maxLength={200} className="block w-full border p-2" value={variant.packagingType ?? ''} onChange={e => setVariant({ ...variant, packagingType: e.target.value || null })} /></label>
+                <label>Порядок сортировки <input type="number" required min="-2147483648" max="2147483647" className="block w-full border p-2" value={variant.sortOrder} onChange={e => setVariant({ ...variant, sortOrder: e.target.valueAsNumber })} /></label>
+                <label><input type="checkbox" checked={variant.isDefault} onChange={e => setVariant({ ...variant, isDefault: e.target.checked })} /> Вариант по умолчанию</label>
                 <label>Количество в упаковке <input type="number" min="1" required className="block w-full border p-2" value={variant.unitsPerPack} onChange={e => setVariant({ ...variant, unitsPerPack: Number(e.target.value) })} /></label>
                 <label>Цена, сом <input type="number" min="1" required className="block w-full border p-2" value={variant.priceKgs} onChange={e => setVariant({ ...variant, priceKgs: Number(e.target.value) })} /></label>
                 <label>Наличие <select className="block w-full border p-2" value={variant.availability} onChange={e => setVariant({ ...variant, availability: e.target.value as Variant['availability'] })}><option value="IN_STOCK">В наличии</option><option value="OUT_OF_STOCK">Нет в наличии</option><option value="PREORDER">Под заказ</option></select></label>
                 <label><input type="checkbox" checked={variant.isActive} onChange={e => setVariant({ ...variant, isActive: e.target.checked })} /> Активен</label>
                 <button className="rounded bg-green-700 p-3 text-white">{variant.id ? 'Сохранить вариант' : 'Добавить вариант'}</button>
-                {variant.id && <button type="button" onClick={() => setVariant({ name: '', sku: '', unitLabel: '', unitsPerPack: 1, priceKgs: 1, availability: 'OUT_OF_STOCK', isActive: false })}>Новый вариант</button>}
+                {variant.id && <button type="button" onClick={() => setVariant(emptyVariant)}>Новый вариант</button>}
             </form>
         </section>
     </main>;

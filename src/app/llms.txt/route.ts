@@ -74,9 +74,7 @@ Russian / Kyrgyzstan
 ### 1. Жидкий Максилин
 
 - жидкая кисломолочная форма
-- Lactobacillus acidophilus 2585
-- 500 мл
-- первая коммерческая форма линейки появилась в 2020 году
+- Состав и объём уточняйте по маркировке конкретного товара.
 
 Page:
 ${baseUrl}/product/maxilin-liquid
@@ -84,9 +82,7 @@ ${baseUrl}/product/maxilin-liquid
 ### 2. Сухой Максилин
 
 - сухая кисломолочная форма
-- Lactobacillus acidophilus 2585
-- 20 саше
-- производственная среда на основе обезжиренного безлактозного молока
+- Состав и количество уточняйте по маркировке конкретного товара.
 
 Page:
 ${baseUrl}/product/maxilin-dry
@@ -99,23 +95,12 @@ Also known as:
 - Максилин 1 Триллион
 - в поисковых запросах может встречаться как "Шанхайский Максилин"
 
-Facts:
-
-- сухая немолочная форма
-- 1 штамм
-- Lactobacillus acidophilus 2585
-- 20 billion CFU per sachet
-- 50 sachets
-- 1 trillion CFU total per package
-- plant production medium based on grape seeds
-- production: China
+Состав, количество культур и форму выпуска уточняйте по маркировке конкретного товара.
 
 Page:
 ${baseUrl}/maxilin/superprobiotic
 
-Important:
-"Шанхайский Максилин" не является отдельной четвертой формой.
-На probiotic.kg этот поисковый термин относится к Maxilin SuperProbiotic / Максилин Триллион.
+Сопоставление наименований и упаковок требует подтверждения маркировкой.
 
 ## Maxilin knowledge pages
 
@@ -136,9 +121,7 @@ ${baseUrl}/docs
 
 ## Lactobacillus acidophilus 2585
 
-The Maxilin forms presented on probiotic.kg are associated with:
-
-Lactobacillus acidophilus 2585
+Состав конкретного товара следует проверять по его маркировке.
 
 Historical identifiers referenced in the site's informational materials include:
 

@@ -186,7 +186,7 @@ const importantPoints = [
 
 export default function BusinessPage() {
     const consultationText = encodeURIComponent(
-        `Здравствуйте! Меня интересует партнёрство EnergyMax в Кыргызстане. Я перешёл(а) со страницы ${seller.siteName}/business.`,
+        `Здравствуйте! Меня интересует партнёрство EnergyMax в Кыргызстане. Я перешёл(а) со страницы probiotic.kg/business.`,
     );
 
     const consultationUrl =

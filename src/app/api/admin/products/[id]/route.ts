@@ -87,6 +87,9 @@ export async function PATCH(
         if (body.productCategoryId && body.productCategoryId !== existingProduct.productCategoryId && !await prisma.productCategory.findFirst({ where: { id: body.productCategoryId, isActive: true }, select: { id: true } })) {
             return privateJson({ success: false, error: 'Категория недоступна' }, { status: 400 });
         }
+        if (body.brandId && body.brandId !== existingProduct.brandId && !await prisma.brand.findFirst({ where: { id: body.brandId, isActive: true }, select: { id: true } })) {
+            return privateJson({ success: false, error: 'Бренд недоступен' }, { status: 400 });
+        }
         if (body.images && body.images.length > Math.max(4, Array.isArray(existingProduct.images) ? existingProduct.images.length : 0)) {
             return privateJson({ success: false, error: 'Нельзя увеличить галерею сверх допустимого размера' }, { status: 400 });
         }
@@ -99,6 +102,8 @@ export async function PATCH(
                 ...(body.name && { name: body.name }),
                 ...(body.category && { category: body.category }),
                 ...(body.productCategoryId !== undefined && { productCategoryId: body.productCategoryId }),
+                ...(body.brandId !== undefined && { brandId: body.brandId }),
+                ...(body.sortOrder !== undefined && { sortOrder: body.sortOrder }),
                 ...(body.heroTag !== undefined && { heroTag: body.heroTag || null }),
                 ...(body.form !== undefined && { form: body.form || null }),
                 ...(body.packInfo !== undefined && { packInfo: body.packInfo || null }),
@@ -127,7 +132,8 @@ export async function PATCH(
             success: true,
             product,
         });
-    } catch {
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return privateJson({ success: false, error: 'Товар с таким slug уже существует' }, { status: 409 });
         console.error('Ошибка обновления товара');
         return privateJson(
             { success: false, error: 'Ошибка сервера' },
